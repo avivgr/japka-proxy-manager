@@ -3,18 +3,18 @@
 layout: home
 
 hero:
-  name: "Nginx Proxy Manager"
+  name: "Japka Proxy Manager"
   tagline: Expose your services easily and securely
   image:
-    src: /logo.svg
-    alt: NPM Logo
+    src: /japka-logo.png
+    alt: Japka logo
   actions:
     - theme: brand
       text: Get Started
       link: /guide/
     - theme: alt
       text: GitHub
-      link: https://github.com/NginxProxyManager/nginx-proxy-manager
+      link: https://github.com/avivgr/japka-proxy-manager
 
 features:
   - title: Get Connected

@@ -1,26 +1,28 @@
 import { defineConfig } from "vitepress";
 
+const socialImage = "https://raw.githubusercontent.com/japka-rs/japka/00e6e0337242940b145af5945a4f69058c9c3de0/public/brand/japka-logo.png";
+
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-	title: "Nginx Proxy Manager",
+	title: "Japka Proxy Manager",
 	description: "Expose your services easily and securely",
 	head: [
-		["link", { rel: "icon", href: "/icon.png" }],
+		["link", { rel: "icon", href: "/favicon.png" }],
 		[
 			"meta",
 			{
 				name: "description",
 				content:
-					"Docker container and built in Web Application for managing Nginx proxy hosts with a simple, powerful interface, providing free SSL support via Let's Encrypt",
+					"Docker container and built in Web Application for managing Japka proxy hosts with a simple, powerful interface, providing free SSL support via Let's Encrypt",
 			},
 		],
-		["meta", { property: "og:title", content: "Nginx Proxy Manager" }],
+		["meta", { property: "og:title", content: "Japka Proxy Manager" }],
 		[
 			"meta",
 			{
 				property: "og:description",
 				content:
-					"Docker container and built in Web Application for managing Nginx proxy hosts with a simple, powerful interface, providing free SSL support via Let's Encrypt",
+					"Docker container and built in Web Application for managing Japka proxy hosts with a simple, powerful interface, providing free SSL support via Let's Encrypt",
 			},
 		],
 		["meta", { property: "og:type", content: "website" }],
@@ -29,27 +31,27 @@ export default defineConfig({
 			"meta",
 			{
 				property: "og:image",
-				content: "https://nginxproxymanager.com/icon.png",
+				content: socialImage,
 			},
 		],
-		["meta", { name: "twitter:card", content: "summary" }],
-		["meta", { name: "twitter:title", content: "Nginx Proxy Manager" }],
+		["meta", { name: "twitter:card", content: "summary_large_image" }],
+		["meta", { name: "twitter:title", content: "Japka Proxy Manager" }],
 		[
 			"meta",
 			{
 				name: "twitter:description",
 				content:
-					"Docker container and built in Web Application for managing Nginx proxy hosts with a simple, powerful interface, providing free SSL support via Let's Encrypt",
+					"Docker container and built in Web Application for managing Japka proxy hosts with a simple, powerful interface, providing free SSL support via Let's Encrypt",
 			},
 		],
 		[
 			"meta",
 			{
 				name: "twitter:image",
-				content: "https://nginxproxymanager.com/icon.png",
+				content: socialImage,
 			},
 		],
-		["meta", { name: "twitter:alt", content: "Nginx Proxy Manager" }],
+		["meta", { name: "twitter:alt", content: "Japka Proxy Manager" }],
 		// GA
 		[
 			"script",
@@ -72,7 +74,7 @@ export default defineConfig({
 	outDir: "./dist",
 	themeConfig: {
 		// https://vitepress.dev/reference/default-theme-config
-		logo: { src: "/logo.svg", width: 24, height: 24 },
+		logo: { src: "/icon.png", width: 24, height: 24 },
 		nav: [{ text: "Setup", link: "/setup/" }],
 		sidebar: [
 			{
