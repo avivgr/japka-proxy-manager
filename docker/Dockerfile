@@ -1,11 +1,23 @@
 # This is a Dockerfile intended to be built using `docker buildx`
 # for multi-arch support. Building with `docker build` may have unexpected results.
 
-# This file assumes that the frontend has been built using ./scripts/frontend-build
+# The nginx-manager target expects a prebuilt frontend. The japka-manager target builds it.
 
 ARG BASE_IMAGE=nginxproxymanager/nginx-full:certbot-node
 FROM nginxproxymanager/testca AS testca
-FROM $BASE_IMAGE
+FROM rust:1-bookworm AS japka-build
+WORKDIR /build
+COPY --from=japka_source Cargo.toml Cargo.lock ./
+COPY --from=japka_source src ./src
+RUN cargo build --release --locked
+
+FROM $BASE_IMAGE AS frontend-build
+ENV VITE_PRODUCT_NAME="Japka Proxy Manager"
+WORKDIR /build
+COPY frontend/ ./
+RUN yarn install --frozen-lockfile --production=false && yarn locale-compile && yarn build
+
+FROM $BASE_IMAGE AS manager
 
 ARG TARGETPLATFORM
 ARG BUILD_VERSION
@@ -38,7 +50,6 @@ RUN /tmp/install-s6 "${TARGETPLATFORM}" && rm -f /tmp/install-s6
 EXPOSE 80 81 443
 
 COPY backend       /app
-COPY frontend/dist /app/frontend
 COPY docker/rootfs /
 
 # Copy test CA cert for use in container and add to trusted certs from a self-signed CA
@@ -64,3 +75,20 @@ LABEL org.label-schema.schema-version="1.0" \
 	org.label-schema.url="https://github.com/jc21/nginx-proxy-manager" \
 	org.label-schema.vcs-url="https://github.com/jc21/nginx-proxy-manager.git" \
 	org.label-schema.cmd="docker run --rm -ti jc21/nginx-proxy-manager:latest"
+
+FROM manager AS japka-manager
+ENV JAPKA_CONFIG=/data/nginx/rill.json \
+	LISTEN=0.0.0.0:8080 \
+	DOCUMENT_ROOT=/var/www/html \
+	NPM_ADMIN_PORT=8181
+COPY --from=japka-build --chmod=0555 /build/target/release/japka /usr/local/bin/japka
+RUN /usr/local/bin/japka --version \
+	&& sed -i 's/started the Nginx Proxy Manager/started Japka Proxy Manager/' /var/www/html/index.html
+COPY --from=frontend-build /build/dist /app/frontend
+EXPOSE 8080 8181
+LABEL org.label-schema.name="japka-proxy-manager" \
+	org.label-schema.description="Web interface for managing Japka proxy hosts" \
+	org.label-schema.cmd="docker compose up"
+
+FROM manager AS nginx-manager
+COPY frontend/dist /app/frontend

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import _ from "lodash";
 import errs from "../lib/error.js";
 import { assertAccessListRenderable, assertHostRenderable, isTokenSafe, unsafeValueError } from "../lib/nginx-values.js";
+import { applyConfig, configPath, fragmentExtension, hostFragment, writeAtomic } from "../lib/japka-config.js";
 import utils from "../lib/utils.js";
 import { debug, nginx as logger } from "../logger.js";
 import accessListModel from "../models/access_list.js";
@@ -128,7 +129,11 @@ const internalNginx = {
 	/**
 	 * @returns {Promise}
 	 */
-	test: () => {
+	test: async () => {
+		if (configPath) {
+			return applyConfig();
+		}
+
 		debug(logger, "Testing Nginx configuration");
 		return utils.execFile("/usr/sbin/nginx", ["-t", "-g", "error_log off;"]);
 	},
@@ -136,7 +141,12 @@ const internalNginx = {
 	/**
 	 * @returns {Promise}
 	 */
-	reload: () => {
+	reload: async () => {
+		if (configPath) {
+			logger.info("Reloading Japka");
+			return applyConfig(true);
+		}
+
 		return internalNginx.test().then(() => {
 			logger.info("Reloading Nginx");
 			return utils.execFile("/usr/sbin/nginx", ["-s", "reload"]);
@@ -149,10 +159,11 @@ const internalNginx = {
 	 * @returns {String}
 	 */
 	getConfigName: (host_type, host_id) => {
+		const extension = configPath ? fragmentExtension : "conf";
 		if (host_type === "default") {
-			return "/data/nginx/default_host/site.conf";
+			return `/data/nginx/default_host/site.${extension}`;
 		}
-		return `/data/nginx/${internalNginx.getFileFriendlyHostType(host_type)}/${host_id}.conf`;
+		return `/data/nginx/${internalNginx.getFileFriendlyHostType(host_type)}/${host_id}.${extension}`;
 	},
 
 	/**
@@ -255,6 +266,12 @@ const internalNginx = {
 
 		// Values are written into the config as-is; refuse any that could add directives
 		assertHostRenderable(nice_host_type, host);
+
+		if (configPath) {
+			const filename = internalNginx.getConfigName(nice_host_type, host.id);
+			writeAtomic(filename, JSON.stringify(hostFragment(nice_host_type, host)));
+			return true;
+		}
 
 		debug(logger, `Generating ${nice_host_type} Config:`, JSON.stringify(host, null, 2));
 
@@ -400,6 +417,10 @@ const internalNginx = {
 	 * @returns {Promise}
 	 */
 	generateLetsEncryptRequestConfig: (certificate) => {
+		if (configPath) {
+			return Promise.reject(new errs.ConfigurationError("HTTP-01 certificate issuance is unavailable in Japka"));
+		}
+
 		debug(logger, "Generating LetsEncrypt Request Config:", certificate);
 		const renderEngine = utils.getRenderEngine();
 

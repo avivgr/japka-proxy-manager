@@ -1,3 +1,4 @@
+import { productName } from "./ProductWordmark";
 import { IconLock, IconLogout, IconShieldLock, IconUser } from "@tabler/icons-react";
 import { LocalePicker, NavLink, ThemeSwitcher } from "src/components";
 import { useAuthState } from "src/context";
@@ -36,7 +37,7 @@ export function SiteHeader() {
 								alt="Logo"
 							/>
 						</div>
-						Nginx Proxy Manager
+						{productName}
 					</NavLink>
 				</div>
 				<div className="navbar-nav flex-row order-md-last">

@@ -6,6 +6,7 @@ import { isDebugMode } from "./lib/config.js";
 import cors from "./lib/express/cors.js";
 import jwt from "./lib/express/jwt.js";
 import { debug, express as logger } from "./logger.js";
+import { configPath } from "./lib/japka-config.js";
 import mainRoutes from "./routes/main.js";
 
 /**
@@ -24,7 +25,9 @@ app.use(compression());
  */
 
 app.disable("x-powered-by");
-app.enable("trust proxy", ["loopback", "linklocal", "uniquelocal"]);
+if (!configPath) {
+	app.enable("trust proxy", ["loopback", "linklocal", "uniquelocal"]);
+}
 app.enable("strict routing");
 
 // pretty print JSON when not live
@@ -55,7 +58,19 @@ app.use((_, res, next) => {
 });
 
 app.use(jwt());
-app.use("/", mainRoutes);
+if (configPath) {
+	app.get(/^\/api$/, (_, res) => res.redirect(302, "/api/"));
+	app.use("/api", mainRoutes);
+	app.use(express.static("/app/frontend"));
+	app.get(/.*/, (req, res, next) => {
+		if (req.accepts("html") && !req.path.split("/").at(-1).includes(".")) {
+			return res.sendFile("/app/frontend/index.html");
+		}
+		next();
+	});
+} else {
+	app.use("/", mainRoutes);
+}
 
 // production error handler
 // no stacktraces leaked to user

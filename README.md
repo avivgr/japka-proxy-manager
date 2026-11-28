@@ -1,3 +1,35 @@
+# Japka Proxy Manager
+
+Japka Proxy Manager uses the Nginx Proxy Manager admin application to configure the Japka reverse proxy. The Compose deployment builds [Japka 0.2.0](https://github.com/dperox/japka/tree/8980f9d8daf122ccf62bd704725209df37ea5513) and uses its native JSON configuration. It validates updates with `japka config test` before publishing them and reloads the running proxy with SIGHUP.
+
+## Run with Docker Compose
+
+Run these commands from the manager checkout with Docker Compose and BuildKit installed. Set `JAPKA_SOURCE` to a local Japka checkout to develop against it.
+
+```sh
+docker compose up --build -d
+```
+
+Open the admin interface at [http://127.0.0.1:81](http://127.0.0.1:81) and complete setup. For LAN access, set `JAPKA_ADMIN_BIND_IP` to the Docker host’s LAN address in a local `.env` file. Add a Proxy Host with an exact domain name and an upstream reachable from the container. The public HTTP proxy listens on port 80.
+
+To upgrade a running Rill Proxy Manager deployment in place, use its existing Compose project name so Docker replaces the old container and keeps its volumes.
+
+```sh
+docker compose -p rill-proxy-manager up --build -d
+```
+
+If the previous deployment used a custom project name, use that name with `-p` and set `JAPKA_DATA_VOLUME` and `JAPKA_CERTIFICATES_VOLUME` to its existing Docker volumes. The default volume names and on-disk route filenames are retained for compatibility.
+
+This deployment supports HTTP proxy hosts with HTTP or HTTPS upstreams and literal, slash-terminated custom location prefixes. Japka preserves the request path. Japka handles WebSocket upgrades automatically and uses its own upstream Host and forwarding-header behavior. Treat incoming forwarding headers as client-supplied.
+
+Host TLS and HTTP-01 issuance, access lists, advanced nginx directives, redirection and 404 hosts, streams, custom default sites, and nginx-specific traffic policies are outside this integration. A host that requires an unsupported policy is marked offline with a configuration error. Start with a fresh Compose volume for evaluation. When testing a copy of an existing database, regenerate its host configuration from the manager before routing traffic to it.
+
+The image reuses the upstream base image for Node.js and Certbot. The Japka target starts Japka for public HTTP traffic and serves the admin UI and API from the manager process.
+
+---
+
+## Upstream project
+
 <p align="center">
 	<img src="https://nginxproxymanager.com/github.png">
 	<br><br>

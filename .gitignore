@@ -11,3 +11,5 @@ docker/dev/resolv.conf
 .claude
 test/__pycache__
 
+
+/.env

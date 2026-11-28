@@ -1,0 +1,26 @@
+name: japka-proxy-manager
+services:
+  app:
+    image: japka-proxy-manager:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: japka-manager
+      additional_contexts:
+        japka_source: ${JAPKA_SOURCE:-https://github.com/dperox/japka.git#8980f9d8daf122ccf62bd704725209df37ea5513}
+    restart: unless-stopped
+    ports:
+      - "80:8080"
+      - "${JAPKA_ADMIN_BIND_IP:-${RILL_ADMIN_BIND_IP:-127.0.0.1}}:81:8181"
+    volumes:
+      - data:/data
+      - letsencrypt:/etc/letsencrypt
+    healthcheck:
+      test: ["CMD", "/usr/bin/check-health"]
+      interval: 10s
+      timeout: 3s
+volumes:
+  data:
+    name: ${JAPKA_DATA_VOLUME:-rill-proxy-manager_data}
+  letsencrypt:
+    name: ${JAPKA_CERTIFICATES_VOLUME:-rill-proxy-manager_letsencrypt}

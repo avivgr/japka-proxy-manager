@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+# At first boot use an empty config until the manager publishes its first update.
+if [ ! -f "$JAPKA_CONFIG" ]; then
+	# noclobber lets a concurrent manager publication win.
+	(set -C; printf '%s\n' '{"routes":[]}' > "$JAPKA_CONFIG") || test -s "$JAPKA_CONFIG"
+fi
+
+printf '%s\n' "$$" > /run/nginx/japka.pid
+exec /usr/local/bin/japka

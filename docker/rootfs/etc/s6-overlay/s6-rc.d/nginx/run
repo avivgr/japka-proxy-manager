@@ -5,5 +5,10 @@ set -e
 
 . /usr/bin/common.sh
 
+if [ -n "${JAPKA_CONFIG:-}" ]; then
+	log_info 'Starting Japka ...'
+	exec s6-setuidgid "$PUID:$PGID" /usr/bin/japka-run
+fi
+
 log_info 'Starting nginx ...'
 exec s6-setuidgid "$PUID:$PGID" nginx

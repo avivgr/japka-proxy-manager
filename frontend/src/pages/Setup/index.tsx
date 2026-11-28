@@ -3,6 +3,7 @@ import cn from "classnames";
 import { Field, Form, Formik } from "formik";
 import { useState } from "react";
 import { Alert } from "react-bootstrap";
+import { ProductWordmark } from "src/components/ProductWordmark";
 import { createUser } from "src/api/backend";
 import { Button, LocalePicker, Page, ThemeSwitcher } from "src/components";
 import { useAuthState } from "src/context";
@@ -66,11 +67,7 @@ export default function Setup() {
 			</div>
 			<div className="container container-tight py-4">
 				<div className="text-center mb-4">
-					<img
-						className={styles.logo}
-						src="/images/logo-text-horizontal-grey.png"
-						alt="Nginx Proxy Manager"
-					/>
+					<ProductWordmark className={styles.logo} />
 				</div>
 				<div className="card card-md">
 					<Alert variant="danger" show={!!errorMsg} onClose={() => setErrorMsg(null)} dismissible>

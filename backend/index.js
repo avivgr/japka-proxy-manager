@@ -3,12 +3,15 @@
 import app from "./app.js";
 import internalCertificate from "./internal/certificate.js";
 import internalIpRanges from "./internal/ip_ranges.js";
+import { configPath } from "./lib/japka-config.js";
 import { global as logger } from "./logger.js";
 import { migrateUp } from "./migrate.js";
 import { getCompiledSchema } from "./schema/index.js";
 import setup from "./setup.js";
 
-const IP_RANGES_FETCH_ENABLED = process.env.IP_RANGES_FETCH_ENABLED !== "false";
+const adminPort = Number(process.env.NPM_ADMIN_PORT || 8181);
+const japkaAdminPort = Number.isInteger(adminPort) && adminPort > 0 && adminPort <= 65535 ? adminPort : 8181;
+const IP_RANGES_FETCH_ENABLED = !configPath && process.env.IP_RANGES_FETCH_ENABLED !== "false";
 
 async function appStart() {
 	return migrateUp()
@@ -30,8 +33,9 @@ async function appStart() {
 				internalIpRanges.initTimer();
 			}
 
-			const server = app.listen(3000, () => {
-				logger.info(`Backend PID ${process.pid} listening on port 3000 ...`);
+			const port = configPath ? japkaAdminPort : 3000;
+			const server = app.listen(port, () => {
+				logger.info(`Backend PID ${process.pid} listening on port ${port} ...`);
 
 				process.on("SIGTERM", () => {
 					logger.info(`PID ${process.pid} received SIGTERM`);
