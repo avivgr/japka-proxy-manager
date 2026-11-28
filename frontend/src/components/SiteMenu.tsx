@@ -45,25 +45,25 @@ const menuItems: MenuItem[] = [
 		label: "hosts",
 		items: [
 			{
-				to: "/nginx/proxy",
+				to: "/japka/proxy",
 				label: "proxy-hosts",
 				permissionSection: PROXY_HOSTS,
 				permission: VIEW,
 			},
 			{
-				to: "/nginx/redirection",
+				to: "/japka/redirection",
 				label: "redirection-hosts",
 				permissionSection: REDIRECTION_HOSTS,
 				permission: VIEW,
 			},
 			{
-				to: "/nginx/stream",
+				to: "/japka/stream",
 				label: "streams",
 				permissionSection: STREAMS,
 				permission: VIEW,
 			},
 			{
-				to: "/nginx/404",
+				to: "/japka/404",
 				label: "dead-hosts",
 				permissionSection: DEAD_HOSTS,
 				permission: VIEW,

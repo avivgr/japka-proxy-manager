@@ -22,7 +22,7 @@ vi.mock("src/components", () => ({
 }));
 vi.mock("src/pages/Dashboard", () => ({ default: () => <h1>Dashboard</h1> }));
 vi.mock("src/pages/Login", () => ({ default: () => <h1>Login</h1> }));
-vi.mock("src/pages/Nginx/ProxyHosts", () => ({ default: () => <h1>Proxy hosts</h1> }));
+vi.mock("src/pages/Japka/ProxyHosts", () => ({ default: () => <h1>Proxy hosts</h1> }));
 
 describe("Router", () => {
 	beforeEach(() => {
@@ -67,7 +67,7 @@ describe("Router", () => {
 
 	it.each([
 		["/", "Dashboard"],
-		["/nginx/proxy", "Proxy hosts"],
+		["/japka/proxy", "Proxy hosts"],
 		["/unknown", "Not found"],
 	])("preserves the existing route for %s", async (path, heading) => {
 		window.history.replaceState(null, "", path);

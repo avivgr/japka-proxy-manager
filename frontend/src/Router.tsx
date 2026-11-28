@@ -22,10 +22,10 @@ const Access = lazy(() => import("src/pages/Access"));
 const AuditLog = lazy(() => import("src/pages/AuditLog"));
 const Logs = lazy(() => import("src/pages/Logs"));
 const Users = lazy(() => import("src/pages/Users"));
-const ProxyHosts = lazy(() => import("src/pages/Nginx/ProxyHosts"));
-const RedirectionHosts = lazy(() => import("src/pages/Nginx/RedirectionHosts"));
-const DeadHosts = lazy(() => import("src/pages/Nginx/DeadHosts"));
-const Streams = lazy(() => import("src/pages/Nginx/Streams"));
+const ProxyHosts = lazy(() => import("src/pages/Japka/ProxyHosts"));
+const RedirectionHosts = lazy(() => import("src/pages/Japka/RedirectionHosts"));
+const DeadHosts = lazy(() => import("src/pages/Japka/DeadHosts"));
+const Streams = lazy(() => import("src/pages/Japka/Streams"));
 
 function Router() {
 	const health = useHealth();
@@ -69,6 +69,10 @@ function Router() {
 							<Route path="/logs" element={<Logs />} />
 							<Route path="/settings" element={<Settings />} />
 							<Route path="/users" element={<Users />} />
+							<Route path="/japka/proxy" element={<ProxyHosts />} />
+							<Route path="/japka/redirection" element={<RedirectionHosts />} />
+							<Route path="/japka/404" element={<DeadHosts />} />
+							<Route path="/japka/stream" element={<Streams />} />
 							<Route path="/nginx/proxy" element={<ProxyHosts />} />
 							<Route path="/nginx/redirection" element={<RedirectionHosts />} />
 							<Route path="/nginx/404" element={<DeadHosts />} />
