@@ -4,7 +4,7 @@ import type { AccessList } from "./models";
 
 export async function getAccessLists(expand?: AccessListExpansion[], params = {}): Promise<AccessList[]> {
 	return await api.get({
-		url: "/nginx/access-lists",
+		url: "/japka/access-lists",
 		params: {
 			expand: expand?.join(","),
 			...params,

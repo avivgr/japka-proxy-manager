@@ -24,11 +24,12 @@ const getCompiledSchema = async () => {
  * Scans the schema for the validation schema for the given path and method
  * and returns it.
  *
- * @param {string} path
+ * @param {string} requestPath
  * @param {string} method
  * @returns string|null
  */
-const getValidationSchema = (path, method) => {
+const getValidationSchema = (requestPath, method) => {
+	const path = requestPath.replace(/^\/nginx\//, "/japka/");
 	if (
 		compiledSchema !== null &&
 		typeof compiledSchema.paths[path] !== "undefined" &&

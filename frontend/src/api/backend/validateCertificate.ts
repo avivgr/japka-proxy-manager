@@ -3,7 +3,7 @@ import type { ValidatedCertificateResponse } from "./responseTypes";
 
 export async function validateCertificate(data: FormData): Promise<ValidatedCertificateResponse> {
 	return await api.post({
-		url: "/nginx/certificates/validate",
+		url: "/japka/certificates/validate",
 		data,
 	});
 }

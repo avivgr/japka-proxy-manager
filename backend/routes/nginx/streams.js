@@ -13,7 +13,7 @@ const router = express.Router({
 });
 
 /**
- * /api/nginx/streams
+ * /api/japka/streams
  */
 router
 	.route("/")
@@ -23,7 +23,7 @@ router
 	.all(jwtdecode()) // preferred so it doesn't apply to nonexistent routes
 
 	/**
-	 * GET /api/nginx/streams
+	 * GET /api/japka/streams
 	 *
 	 * Retrieve all streams
 	 */
@@ -55,13 +55,13 @@ router
 	})
 
 	/**
-	 * POST /api/nginx/streams
+	 * POST /api/japka/streams
 	 *
 	 * Create a new stream
 	 */
 	.post(async (req, res, next) => {
 		try {
-			const payload = await apiValidator(getValidationSchema("/nginx/streams", "post"), req.body);
+			const payload = await apiValidator(getValidationSchema("/japka/streams", "post"), req.body);
 			const result = await internalStream.create(res.locals.access, payload);
 			res.status(201).send(result);
 		} catch (err) {
@@ -73,7 +73,7 @@ router
 /**
  * Specific stream
  *
- * /api/nginx/streams/123
+ * /api/japka/streams/123
  */
 router
 	.route("/:stream_id")
@@ -83,7 +83,7 @@ router
 	.all(jwtdecode()) // preferred so it doesn't apply to nonexistent routes
 
 	/**
-	 * GET /api/nginx/streams/123
+	 * GET /api/japka/streams/123
 	 *
 	 * Retrieve a specific stream
 	 */
@@ -119,13 +119,13 @@ router
 	})
 
 	/**
-	 * PUT /api/nginx/streams/123
+	 * PUT /api/japka/streams/123
 	 *
 	 * Update and existing stream
 	 */
 	.put(async (req, res, next) => {
 		try {
-			const payload = await apiValidator(getValidationSchema("/nginx/streams/{streamID}", "put"), req.body);
+			const payload = await apiValidator(getValidationSchema("/japka/streams/{streamID}", "put"), req.body);
 			payload.id = Number.parseInt(req.params.stream_id, 10);
 			const result = await internalStream.update(res.locals.access, payload);
 			res.status(200).send(result);
@@ -136,7 +136,7 @@ router
 	})
 
 	/**
-	 * DELETE /api/nginx/streams/123
+	 * DELETE /api/japka/streams/123
 	 *
 	 * Update and existing stream
 	 */
@@ -155,7 +155,7 @@ router
 /**
  * Enable stream
  *
- * /api/nginx/streams/123/enable
+ * /api/japka/streams/123/enable
  */
 router
 	.route("/:host_id/enable")
@@ -165,7 +165,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/streams/123/enable
+	 * POST /api/japka/streams/123/enable
 	 */
 	.post(async (req, res, next) => {
 		try {
@@ -182,7 +182,7 @@ router
 /**
  * Disable stream
  *
- * /api/nginx/streams/123/disable
+ * /api/japka/streams/123/disable
  */
 router
 	.route("/:host_id/disable")
@@ -192,7 +192,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/streams/123/disable
+	 * POST /api/japka/streams/123/disable
 	 */
 	.post(async (req, res, next) => {
 		try {

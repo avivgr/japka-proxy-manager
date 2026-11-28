@@ -3,7 +3,7 @@ import type { AccessList } from "./models";
 
 export async function createAccessList(item: AccessList): Promise<AccessList> {
 	return await api.post({
-		url: "/nginx/access-lists",
+		url: "/japka/access-lists",
 		data: item,
 	});
 }

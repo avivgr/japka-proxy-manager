@@ -13,7 +13,7 @@ const router = express.Router({
 });
 
 /**
- * /api/nginx/dead-hosts
+ * /api/japka/dead-hosts
  */
 router
 	.route("/")
@@ -23,7 +23,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/dead-hosts
+	 * GET /api/japka/dead-hosts
 	 *
 	 * Retrieve all dead-hosts
 	 */
@@ -55,13 +55,13 @@ router
 	})
 
 	/**
-	 * POST /api/nginx/dead-hosts
+	 * POST /api/japka/dead-hosts
 	 *
 	 * Create a new dead-host
 	 */
 	.post(async (req, res, next) => {
 		try {
-			const payload = await apiValidator(getValidationSchema("/nginx/dead-hosts", "post"), req.body);
+			const payload = await apiValidator(getValidationSchema("/japka/dead-hosts", "post"), req.body);
 			const result = await internalDeadHost.create(res.locals.access, payload);
 			res.status(201).send(result);
 		} catch (err) {
@@ -73,7 +73,7 @@ router
 /**
  * Specific dead-host
  *
- * /api/nginx/dead-hosts/123
+ * /api/japka/dead-hosts/123
  */
 router
 	.route("/:host_id")
@@ -83,7 +83,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/dead-hosts/123
+	 * GET /api/japka/dead-hosts/123
 	 *
 	 * Retrieve a specific dead-host
 	 */
@@ -119,13 +119,13 @@ router
 	})
 
 	/**
-	 * PUT /api/nginx/dead-hosts/123
+	 * PUT /api/japka/dead-hosts/123
 	 *
 	 * Update an existing dead-host
 	 */
 	.put(async (req, res, next) => {
 		try {
-			const payload = await apiValidator(getValidationSchema("/nginx/dead-hosts/{hostID}", "put"), req.body);
+			const payload = await apiValidator(getValidationSchema("/japka/dead-hosts/{hostID}", "put"), req.body);
 			payload.id = Number.parseInt(req.params.host_id, 10);
 			const result = await internalDeadHost.update(res.locals.access, payload);
 			res.status(200).send(result);
@@ -136,7 +136,7 @@ router
 	})
 
 	/**
-	 * DELETE /api/nginx/dead-hosts/123
+	 * DELETE /api/japka/dead-hosts/123
 	 *
 	 * Delete a dead-host
 	 */
@@ -155,7 +155,7 @@ router
 /**
  * Enable dead-host
  *
- * /api/nginx/dead-hosts/123/enable
+ * /api/japka/dead-hosts/123/enable
  */
 router
 	.route("/:host_id/enable")
@@ -165,7 +165,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/dead-hosts/123/enable
+	 * POST /api/japka/dead-hosts/123/enable
 	 */
 	.post(async (req, res, next) => {
 		try {
@@ -182,7 +182,7 @@ router
 /**
  * Disable dead-host
  *
- * /api/nginx/dead-hosts/123/disable
+ * /api/japka/dead-hosts/123/disable
  */
 router
 	.route("/:host_id/disable")
@@ -192,7 +192,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/dead-hosts/123/disable
+	 * POST /api/japka/dead-hosts/123/disable
 	 */
 	.post(async (req, res, next) => {
 		try {

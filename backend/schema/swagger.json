@@ -1,9 +1,9 @@
 {
 	"openapi": "3.1.0",
 	"info": {
-		"title": "Nginx Proxy Manager API",
+		"title": "Japka Proxy Manager API",
 		"version": "2.x.x",
-		"description": "This is the official API documentation for Nginx Proxy Manager.\n\nMost endpoints require authentication via Bearer Token (JWT). You can generate a token by logging in via the `POST /tokens` endpoint.\n\nFor more information, visit the [Nginx Proxy Manager Documentation](https://nginxproxymanager.com)."
+		"description": "This is the official API documentation for Japka Proxy Manager.\n\nMost endpoints require authentication via Bearer Token (JWT). You can generate a token by logging in via the `POST /tokens` endpoint.\n\nFor more information, visit the [Japka Proxy Manager Documentation](https://github.com/avivgr/japka-proxy-manager)."
 	},
 	"servers": [
 		{
@@ -95,7 +95,7 @@
 				"$ref": "./paths/logs/tail/get.json"
 			}
 		},
-		"/nginx/access-lists": {
+		"/japka/access-lists": {
 			"get": {
 				"$ref": "./paths/nginx/access-lists/get.json"
 			},
@@ -103,7 +103,7 @@
 				"$ref": "./paths/nginx/access-lists/post.json"
 			}
 		},
-		"/nginx/access-lists/{listID}": {
+		"/japka/access-lists/{listID}": {
 			"get": {
 				"$ref": "./paths/nginx/access-lists/listID/get.json"
 			},
@@ -114,7 +114,7 @@
 				"$ref": "./paths/nginx/access-lists/listID/delete.json"
 			}
 		},
-		"/nginx/certificates": {
+		"/japka/certificates": {
 			"get": {
 				"$ref": "./paths/nginx/certificates/get.json"
 			},
@@ -122,22 +122,22 @@
 				"$ref": "./paths/nginx/certificates/post.json"
 			}
 		},
-		"/nginx/certificates/dns-providers": {
+		"/japka/certificates/dns-providers": {
 			"get": {
 				"$ref": "./paths/nginx/certificates/dns-providers/get.json"
 			}
 		},
-		"/nginx/certificates/validate": {
+		"/japka/certificates/validate": {
 			"post": {
 				"$ref": "./paths/nginx/certificates/validate/post.json"
 			}
 		},
-		"/nginx/certificates/test-http": {
+		"/japka/certificates/test-http": {
 			"post": {
 				"$ref": "./paths/nginx/certificates/test-http/post.json"
 			}
 		},
-		"/nginx/certificates/{certID}": {
+		"/japka/certificates/{certID}": {
 			"get": {
 				"$ref": "./paths/nginx/certificates/certID/get.json"
 			},
@@ -145,22 +145,22 @@
 				"$ref": "./paths/nginx/certificates/certID/delete.json"
 			}
 		},
-		"/nginx/certificates/{certID}/download": {
+		"/japka/certificates/{certID}/download": {
 			"get": {
 				"$ref": "./paths/nginx/certificates/certID/download/get.json"
 			}
 		},
-		"/nginx/certificates/{certID}/renew": {
+		"/japka/certificates/{certID}/renew": {
 			"post": {
 				"$ref": "./paths/nginx/certificates/certID/renew/post.json"
 			}
 		},
-		"/nginx/certificates/{certID}/upload": {
+		"/japka/certificates/{certID}/upload": {
 			"post": {
 				"$ref": "./paths/nginx/certificates/certID/upload/post.json"
 			}
 		},
-		"/nginx/proxy-hosts": {
+		"/japka/proxy-hosts": {
 			"get": {
 				"$ref": "./paths/nginx/proxy-hosts/get.json"
 			},
@@ -168,7 +168,7 @@
 				"$ref": "./paths/nginx/proxy-hosts/post.json"
 			}
 		},
-		"/nginx/proxy-hosts/{hostID}": {
+		"/japka/proxy-hosts/{hostID}": {
 			"get": {
 				"$ref": "./paths/nginx/proxy-hosts/hostID/get.json"
 			},
@@ -179,17 +179,17 @@
 				"$ref": "./paths/nginx/proxy-hosts/hostID/delete.json"
 			}
 		},
-		"/nginx/proxy-hosts/{hostID}/enable": {
+		"/japka/proxy-hosts/{hostID}/enable": {
 			"post": {
 				"$ref": "./paths/nginx/proxy-hosts/hostID/enable/post.json"
 			}
 		},
-		"/nginx/proxy-hosts/{hostID}/disable": {
+		"/japka/proxy-hosts/{hostID}/disable": {
 			"post": {
 				"$ref": "./paths/nginx/proxy-hosts/hostID/disable/post.json"
 			}
 		},
-		"/nginx/redirection-hosts": {
+		"/japka/redirection-hosts": {
 			"get": {
 				"$ref": "./paths/nginx/redirection-hosts/get.json"
 			},
@@ -197,7 +197,7 @@
 				"$ref": "./paths/nginx/redirection-hosts/post.json"
 			}
 		},
-		"/nginx/redirection-hosts/{hostID}": {
+		"/japka/redirection-hosts/{hostID}": {
 			"get": {
 				"$ref": "./paths/nginx/redirection-hosts/hostID/get.json"
 			},
@@ -208,17 +208,17 @@
 				"$ref": "./paths/nginx/redirection-hosts/hostID/delete.json"
 			}
 		},
-		"/nginx/redirection-hosts/{hostID}/enable": {
+		"/japka/redirection-hosts/{hostID}/enable": {
 			"post": {
 				"$ref": "./paths/nginx/redirection-hosts/hostID/enable/post.json"
 			}
 		},
-		"/nginx/redirection-hosts/{hostID}/disable": {
+		"/japka/redirection-hosts/{hostID}/disable": {
 			"post": {
 				"$ref": "./paths/nginx/redirection-hosts/hostID/disable/post.json"
 			}
 		},
-		"/nginx/dead-hosts": {
+		"/japka/dead-hosts": {
 			"get": {
 				"$ref": "./paths/nginx/dead-hosts/get.json"
 			},
@@ -226,7 +226,7 @@
 				"$ref": "./paths/nginx/dead-hosts/post.json"
 			}
 		},
-		"/nginx/dead-hosts/{hostID}": {
+		"/japka/dead-hosts/{hostID}": {
 			"get": {
 				"$ref": "./paths/nginx/dead-hosts/hostID/get.json"
 			},
@@ -237,17 +237,17 @@
 				"$ref": "./paths/nginx/dead-hosts/hostID/delete.json"
 			}
 		},
-		"/nginx/dead-hosts/{hostID}/enable": {
+		"/japka/dead-hosts/{hostID}/enable": {
 			"post": {
 				"$ref": "./paths/nginx/dead-hosts/hostID/enable/post.json"
 			}
 		},
-		"/nginx/dead-hosts/{hostID}/disable": {
+		"/japka/dead-hosts/{hostID}/disable": {
 			"post": {
 				"$ref": "./paths/nginx/dead-hosts/hostID/disable/post.json"
 			}
 		},
-		"/nginx/streams": {
+		"/japka/streams": {
 			"get": {
 				"$ref": "./paths/nginx/streams/get.json"
 			},
@@ -255,7 +255,7 @@
 				"$ref": "./paths/nginx/streams/post.json"
 			}
 		},
-		"/nginx/streams/{streamID}": {
+		"/japka/streams/{streamID}": {
 			"get": {
 				"$ref": "./paths/nginx/streams/streamID/get.json"
 			},
@@ -266,12 +266,12 @@
 				"$ref": "./paths/nginx/streams/streamID/delete.json"
 			}
 		},
-		"/nginx/streams/{streamID}/enable": {
+		"/japka/streams/{streamID}/enable": {
 			"post": {
 				"$ref": "./paths/nginx/streams/streamID/enable/post.json"
 			}
 		},
-		"/nginx/streams/{streamID}/disable": {
+		"/japka/streams/{streamID}/disable": {
 			"post": {
 				"$ref": "./paths/nginx/streams/streamID/disable/post.json"
 			}

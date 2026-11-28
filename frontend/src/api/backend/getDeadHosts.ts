@@ -4,7 +4,7 @@ import type { DeadHost } from "./models";
 
 export async function getDeadHosts(expand?: HostExpansion[], params = {}): Promise<DeadHost[]> {
 	return await api.get({
-		url: "/nginx/dead-hosts",
+		url: "/japka/dead-hosts",
 		params: {
 			expand: expand?.join(","),
 			...params,

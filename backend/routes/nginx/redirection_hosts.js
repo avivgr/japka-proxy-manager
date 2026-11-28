@@ -13,7 +13,7 @@ const router = express.Router({
 });
 
 /**
- * /api/nginx/redirection-hosts
+ * /api/japka/redirection-hosts
  */
 router
 	.route("/")
@@ -23,7 +23,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/redirection-hosts
+	 * GET /api/japka/redirection-hosts
 	 *
 	 * Retrieve all redirection-hosts
 	 */
@@ -55,13 +55,13 @@ router
 	})
 
 	/**
-	 * POST /api/nginx/redirection-hosts
+	 * POST /api/japka/redirection-hosts
 	 *
 	 * Create a new redirection-host
 	 */
 	.post(async (req, res, next) => {
 		try {
-			const payload = await apiValidator(getValidationSchema("/nginx/redirection-hosts", "post"), req.body);
+			const payload = await apiValidator(getValidationSchema("/japka/redirection-hosts", "post"), req.body);
 			const result = await internalRedirectionHost.create(res.locals.access, payload);
 			res.status(201).send(result);
 		} catch (err) {
@@ -73,7 +73,7 @@ router
 /**
  * Specific redirection-host
  *
- * /api/nginx/redirection-hosts/123
+ * /api/japka/redirection-hosts/123
  */
 router
 	.route("/:host_id")
@@ -83,7 +83,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/redirection-hosts/123
+	 * GET /api/japka/redirection-hosts/123
 	 *
 	 * Retrieve a specific redirection-host
 	 */
@@ -119,14 +119,14 @@ router
 	})
 
 	/**
-	 * PUT /api/nginx/redirection-hosts/123
+	 * PUT /api/japka/redirection-hosts/123
 	 *
 	 * Update and existing redirection-host
 	 */
 	.put(async (req, res, next) => {
 		try {
 			const payload = await apiValidator(
-				getValidationSchema("/nginx/redirection-hosts/{hostID}", "put"),
+				getValidationSchema("/japka/redirection-hosts/{hostID}", "put"),
 				req.body,
 			);
 			payload.id = Number.parseInt(req.params.host_id, 10);
@@ -139,7 +139,7 @@ router
 	})
 
 	/**
-	 * DELETE /api/nginx/redirection-hosts/123
+	 * DELETE /api/japka/redirection-hosts/123
 	 *
 	 * Update and existing redirection-host
 	 */
@@ -158,7 +158,7 @@ router
 /**
  * Enable redirection-host
  *
- * /api/nginx/redirection-hosts/123/enable
+ * /api/japka/redirection-hosts/123/enable
  */
 router
 	.route("/:host_id/enable")
@@ -168,7 +168,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/redirection-hosts/123/enable
+	 * POST /api/japka/redirection-hosts/123/enable
 	 */
 	.post(async (req, res, next) => {
 		try {
@@ -185,7 +185,7 @@ router
 /**
  * Disable redirection-host
  *
- * /api/nginx/redirection-hosts/123/disable
+ * /api/japka/redirection-hosts/123/disable
  */
 router
 	.route("/:host_id/disable")
@@ -195,7 +195,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/redirection-hosts/123/disable
+	 * POST /api/japka/redirection-hosts/123/disable
 	 */
 	.post(async (req, res, next) => {
 		try {

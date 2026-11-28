@@ -357,20 +357,20 @@ describe("API request validation", async () => {
 	it("schema patterns are the ones the render-time check uses", async () => {
 		const s = await getCompiledSchema();
 		const body = (path, method) => s.paths[path][method].requestBody.content["application/json"].schema;
-		const ph = body("/nginx/proxy-hosts", "post").properties;
+		const ph = body("/japka/proxy-hosts", "post").properties;
 		const loc = ph.locations.items.properties;
-		const al = body("/nginx/access-lists", "post").properties;
+		const al = body("/japka/access-lists", "post").properties;
 		assert.equal(ph.domain_names.items.pattern, patterns.domainName);
-		assert.equal(body("/nginx/certificates", "post").properties.domain_names.items.pattern, patterns.domainName);
+		assert.equal(body("/japka/certificates", "post").properties.domain_names.items.pattern, patterns.domainName);
 		assert.equal(ph.forward_host.pattern, patterns.forwardHost);
 		assert.equal(loc.path.pattern, patterns.locationPath);
 		assert.equal(loc.forward_host.pattern, patterns.forwardHost);
 		assert.equal(loc.forward_path.pattern, patterns.forwardPath);
 		assert.equal(
-			body("/nginx/redirection-hosts", "post").properties.forward_domain_name.pattern,
+			body("/japka/redirection-hosts", "post").properties.forward_domain_name.pattern,
 			patterns.redirectDomain,
 		);
-		assert.equal(body("/nginx/streams", "post").properties.forwarding_host.anyOf[0].pattern, patterns.streamDomain);
+		assert.equal(body("/japka/streams", "post").properties.forwarding_host.anyOf[0].pattern, patterns.streamDomain);
 		assert.equal(al.clients.items.properties.address.oneOf[1].pattern, patterns.clientIpv6);
 		assert.equal(al.items.items.properties.username.pattern, patterns.accessUsername);
 	});

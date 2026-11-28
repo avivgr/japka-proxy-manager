@@ -55,12 +55,12 @@ router.use("/logs", logsRoutes);
 router.use("/reports", reportsRoutes);
 router.use("/settings", settingsRoutes);
 router.use("/version", versionRoutes);
-router.use("/nginx/proxy-hosts", proxyHostsRoutes);
-router.use("/nginx/redirection-hosts", redirectionHostsRoutes);
-router.use("/nginx/dead-hosts", deadHostsRoutes);
-router.use("/nginx/streams", streamsRoutes);
-router.use("/nginx/access-lists", accessListsRoutes);
-router.use("/nginx/certificates", certificatesHostsRoutes);
+router.use(["/japka/proxy-hosts", "/nginx/proxy-hosts"], proxyHostsRoutes);
+router.use(["/japka/redirection-hosts", "/nginx/redirection-hosts"], redirectionHostsRoutes);
+router.use(["/japka/dead-hosts", "/nginx/dead-hosts"], deadHostsRoutes);
+router.use(["/japka/streams", "/nginx/streams"], streamsRoutes);
+router.use(["/japka/access-lists", "/nginx/access-lists"], accessListsRoutes);
+router.use(["/japka/certificates", "/nginx/certificates"], certificatesHostsRoutes);
 
 // Only include CI routes if we're in a CI environment
 if (isCI()) {

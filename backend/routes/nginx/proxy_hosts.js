@@ -14,7 +14,7 @@ const router = express.Router({
 });
 
 /**
- * /api/nginx/proxy-hosts
+ * /api/japka/proxy-hosts
  */
 router
 	.route("/")
@@ -24,7 +24,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/proxy-hosts
+	 * GET /api/japka/proxy-hosts
 	 *
 	 * Retrieve all proxy-hosts
 	 */
@@ -56,13 +56,13 @@ router
 	})
 
 	/**
-	 * POST /api/nginx/proxy-hosts
+	 * POST /api/japka/proxy-hosts
 	 *
 	 * Create a new proxy-host
 	 */
 	.post(async (req, res, next) => {
 		try {
-			const payload = await apiValidator(getValidationSchema("/nginx/proxy-hosts", "post"), req.body);
+			const payload = await apiValidator(getValidationSchema("/japka/proxy-hosts", "post"), req.body);
 			const result = await internalProxyHost.create(res.locals.access, payload);
 			res.status(201).send(result);
 		} catch (err) {
@@ -74,7 +74,7 @@ router
 /**
  * Specific proxy-host
  *
- * /api/nginx/proxy-hosts/123
+ * /api/japka/proxy-hosts/123
  */
 router
 	.route("/:host_id")
@@ -84,7 +84,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/proxy-hosts/123
+	 * GET /api/japka/proxy-hosts/123
 	 *
 	 * Retrieve a specific proxy-host
 	 */
@@ -120,13 +120,13 @@ router
 	})
 
 	/**
-	 * PUT /api/nginx/proxy-hosts/123
+	 * PUT /api/japka/proxy-hosts/123
 	 *
 	 * Update and existing proxy-host
 	 */
 	.put(async (req, res, next) => {
 		try {
-			const payload = await apiValidator(getValidationSchema("/nginx/proxy-hosts/{hostID}", "put"), req.body);
+			const payload = await apiValidator(getValidationSchema("/japka/proxy-hosts/{hostID}", "put"), req.body);
 			payload.id = Number.parseInt(req.params.host_id, 10);
 			const result = await internalProxyHost.update(res.locals.access, payload);
 			res.status(200).send(result);
@@ -137,7 +137,7 @@ router
 	})
 
 	/**
-	 * DELETE /api/nginx/proxy-hosts/123
+	 * DELETE /api/japka/proxy-hosts/123
 	 *
 	 * Update and existing proxy-host
 	 */
@@ -156,7 +156,7 @@ router
 /**
  * Enable proxy-host
  *
- * /api/nginx/proxy-hosts/123/enable
+ * /api/japka/proxy-hosts/123/enable
  */
 router
 	.route("/:host_id/enable")
@@ -166,7 +166,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/proxy-hosts/123/enable
+	 * POST /api/japka/proxy-hosts/123/enable
 	 */
 	.post(async (req, res, next) => {
 		try {
@@ -183,7 +183,7 @@ router
 /**
  * Disable proxy-host
  *
- * /api/nginx/proxy-hosts/123/disable
+ * /api/japka/proxy-hosts/123/disable
  */
 router
 	.route("/:host_id/disable")
@@ -193,7 +193,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/proxy-hosts/123/disable
+	 * POST /api/japka/proxy-hosts/123/disable
 	 */
 	.post(async (req, res, next) => {
 		try {
@@ -210,7 +210,7 @@ router
 /**
  * Proxy-host logs
  *
- * /api/nginx/proxy-hosts/123/logs
+ * /api/japka/proxy-hosts/123/logs
  */
 router
 	.route("/:host_id/logs")
@@ -220,7 +220,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/proxy-hosts/123/logs
+	 * GET /api/japka/proxy-hosts/123/logs
 	 *
 	 * Retrieve logs for a specific proxy-host
 	 */

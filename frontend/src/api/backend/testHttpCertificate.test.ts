@@ -39,7 +39,7 @@ describe("certificate HTTP result keys", () => {
 		const domains = ["test-domain.example", "test--domain.example"];
 		reply({});
 		await testHttpCertificate(domains);
-		expect(fetchMock).toHaveBeenCalledWith("/api/nginx/certificates/test-http", {
+		expect(fetchMock).toHaveBeenCalledWith("/api/japka/certificates/test-http", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ domains }),

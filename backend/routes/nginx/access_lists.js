@@ -13,7 +13,7 @@ const router = express.Router({
 });
 
 /**
- * /api/nginx/access-lists
+ * /api/japka/access-lists
  */
 router
 	.route("/")
@@ -23,7 +23,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/access-lists
+	 * GET /api/japka/access-lists
 	 *
 	 * Retrieve all access-lists
 	 */
@@ -55,13 +55,13 @@ router
 	})
 
 	/**
-	 * POST /api/nginx/access-lists
+	 * POST /api/japka/access-lists
 	 *
 	 * Create a new access-list
 	 */
 	.post(async (req, res, next) => {
 		try {
-			const payload = await apiValidator(getValidationSchema("/nginx/access-lists", "post"), req.body);
+			const payload = await apiValidator(getValidationSchema("/japka/access-lists", "post"), req.body);
 			const result = await internalAccessList.create(res.locals.access, payload);
 			res.status(201).send(result);
 		} catch (err) {
@@ -73,7 +73,7 @@ router
 /**
  * Specific access-list
  *
- * /api/nginx/access-lists/123
+ * /api/japka/access-lists/123
  */
 router
 	.route("/:list_id")
@@ -83,7 +83,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/access-lists/123
+	 * GET /api/japka/access-lists/123
 	 *
 	 * Retrieve a specific access-list
 	 */
@@ -119,13 +119,13 @@ router
 	})
 
 	/**
-	 * PUT /api/nginx/access-lists/123
+	 * PUT /api/japka/access-lists/123
 	 *
 	 * Update and existing access-list
 	 */
 	.put(async (req, res, next) => {
 		try {
-			const payload = await apiValidator(getValidationSchema("/nginx/access-lists/{listID}", "put"), req.body);
+			const payload = await apiValidator(getValidationSchema("/japka/access-lists/{listID}", "put"), req.body);
 			payload.id = Number.parseInt(req.params.list_id, 10);
 			const result = await internalAccessList.update(res.locals.access, payload);
 			res.status(200).send(result);
@@ -136,7 +136,7 @@ router
 	})
 
 	/**
-	 * DELETE /api/nginx/access-lists/123
+	 * DELETE /api/japka/access-lists/123
 	 *
 	 * Delete and existing access-list
 	 */

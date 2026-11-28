@@ -15,7 +15,7 @@ const router = express.Router({
 });
 
 /**
- * /api/nginx/certificates
+ * /api/japka/certificates
  */
 router
 	.route("/")
@@ -25,7 +25,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/certificates
+	 * GET /api/japka/certificates
 	 *
 	 * Retrieve all certificates
 	 */
@@ -57,13 +57,13 @@ router
 	})
 
 	/**
-	 * POST /api/nginx/certificates
+	 * POST /api/japka/certificates
 	 *
 	 * Create a new certificate
 	 */
 	.post(async (req, res, next) => {
 		try {
-			const payload = await apiValidator(getValidationSchema("/nginx/certificates", "post"), req.body);
+			const payload = await apiValidator(getValidationSchema("/japka/certificates", "post"), req.body);
 			req.setTimeout(900000); // 15 minutes timeout
 			const result = await internalCertificate.create(res.locals.access, payload);
 			res.status(201).send(result);
@@ -74,7 +74,7 @@ router
 	});
 
 /**
- * /api/nginx/certificates/dns-providers
+ * /api/japka/certificates/dns-providers
  */
 router
 	.route("/dns-providers")
@@ -84,7 +84,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/certificates/dns-providers
+	 * GET /api/japka/certificates/dns-providers
 	 *
 	 * Get list of all supported DNS providers
 	 */
@@ -110,7 +110,7 @@ router
 /**
  * Test HTTP challenge for domains
  *
- * /api/nginx/certificates/test-http
+ * /api/japka/certificates/test-http
  */
 router
 	.route("/test-http")
@@ -120,13 +120,13 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/certificates/test-http
+	 * POST /api/japka/certificates/test-http
 	 *
 	 * Test HTTP challenge for domains
 	 */
 	.post(async (req, res, next) => {
 		try {
-			const payload = await apiValidator(getValidationSchema("/nginx/certificates/test-http", "post"), req.body);
+			const payload = await apiValidator(getValidationSchema("/japka/certificates/test-http", "post"), req.body);
 			req.setTimeout(60000); // 1 minute timeout
 
 			const result = await internalCertificate.testHttpsChallenge(res.locals.access, payload);
@@ -140,7 +140,7 @@ router
 /**
  * Validate Certs before saving
  *
- * /api/nginx/certificates/validate
+ * /api/japka/certificates/validate
  */
 router
 	.route("/validate")
@@ -150,7 +150,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/certificates/validate
+	 * POST /api/japka/certificates/validate
 	 *
 	 * Validate certificates
 	 */
@@ -174,7 +174,7 @@ router
 /**
  * Specific certificate
  *
- * /api/nginx/certificates/123
+ * /api/japka/certificates/123
  */
 router
 	.route("/:certificate_id")
@@ -184,7 +184,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/certificates/123
+	 * GET /api/japka/certificates/123
 	 *
 	 * Retrieve a specific certificate
 	 */
@@ -220,7 +220,7 @@ router
 	})
 
 	/**
-	 * DELETE /api/nginx/certificates/123
+	 * DELETE /api/japka/certificates/123
 	 *
 	 * Update and existing certificate
 	 */
@@ -239,7 +239,7 @@ router
 /**
  * Upload Certs
  *
- * /api/nginx/certificates/123/upload
+ * /api/japka/certificates/123/upload
  */
 router
 	.route("/:certificate_id/upload")
@@ -249,7 +249,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/certificates/123/upload
+	 * POST /api/japka/certificates/123/upload
 	 *
 	 * Upload certificates
 	 */
@@ -274,7 +274,7 @@ router
 /**
  * Renew LE Certs
  *
- * /api/nginx/certificates/123/renew
+ * /api/japka/certificates/123/renew
  */
 router
 	.route("/:certificate_id/renew")
@@ -284,7 +284,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * POST /api/nginx/certificates/123/renew
+	 * POST /api/japka/certificates/123/renew
 	 *
 	 * Renew certificate
 	 */
@@ -304,7 +304,7 @@ router
 /**
  * Download LE Certs
  *
- * /api/nginx/certificates/123/download
+ * /api/japka/certificates/123/download
  */
 router
 	.route("/:certificate_id/download")
@@ -314,7 +314,7 @@ router
 	.all(jwtdecode())
 
 	/**
-	 * GET /api/nginx/certificates/123/download
+	 * GET /api/japka/certificates/123/download
 	 *
 	 * Renew certificate
 	 */
