@@ -11,7 +11,7 @@ export function Loading({ label, noLogo }: Props) {
 		<div className="empty text-center">
 			{noLogo ? null : (
 				<div className="mb-3">
-					<img className={styles.logo} src="/images/logo-no-text.svg" alt="" />
+					<img className={styles.logo} src="/images/japka-icon.png" width={100} height={100} alt="" />
 				</div>
 			)}
 			<div className="text-secondary mb-3">{label || <T id="loading" />}</div>

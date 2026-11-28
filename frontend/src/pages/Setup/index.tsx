@@ -67,7 +67,7 @@ export default function Setup() {
 			</div>
 			<div className="container container-tight py-4">
 				<div className="text-center mb-4">
-					<ProductWordmark className={styles.logo} />
+					<ProductWordmark />
 				</div>
 				<div className="card card-md">
 					<Alert variant="danger" show={!!errorMsg} onClose={() => setErrorMsg(null)} dismissible>
