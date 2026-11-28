@@ -7,10 +7,14 @@ services:
       dockerfile: docker/Dockerfile
       target: japka-manager
       additional_contexts:
-        japka_source: ${JAPKA_SOURCE:-https://github.com/dperox/japka.git#8980f9d8daf122ccf62bd704725209df37ea5513}
+        japka_source: ${JAPKA_SOURCE:-https://github.com/japka-org/japka.git#dbad8f8ab62a2b39164bd6b3942773f0e347a0db}
+    environment:
+      JAPKA_PREVIOUS_CONFIG: ${JAPKA_PREVIOUS_CONFIG:-}
     restart: unless-stopped
     ports:
       - "80:8080"
+      - "443:443"
+      - "443:443/udp"
       - "${JAPKA_ADMIN_BIND_IP:-${RILL_ADMIN_BIND_IP:-127.0.0.1}}:81:8181"
     volumes:
       - data:/data
@@ -21,6 +25,6 @@ services:
       timeout: 3s
 volumes:
   data:
-    name: ${JAPKA_DATA_VOLUME:-rill-proxy-manager_data}
+    name: ${JAPKA_DATA_VOLUME:-japka-proxy-manager_data}
   letsencrypt:
-    name: ${JAPKA_CERTIFICATES_VOLUME:-rill-proxy-manager_letsencrypt}
+    name: ${JAPKA_CERTIFICATES_VOLUME:-japka-proxy-manager_letsencrypt}

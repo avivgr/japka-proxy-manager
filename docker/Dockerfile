@@ -9,7 +9,9 @@ FROM rust:1-bookworm AS japka-build
 WORKDIR /build
 COPY --from=japka_source Cargo.toml Cargo.lock ./
 COPY --from=japka_source src ./src
-RUN cargo build --release --locked
+COPY --from=japka_source LICENSE notices/HYPER-LICENSE ./
+COPY docker/patches/japka-jpm.patch /tmp/japka-jpm.patch
+RUN git apply /tmp/japka-jpm.patch && cargo build --release --locked
 
 FROM $BASE_IMAGE AS frontend-build
 ENV VITE_PRODUCT_NAME="Japka Proxy Manager"
@@ -77,15 +79,20 @@ LABEL org.label-schema.schema-version="1.0" \
 	org.label-schema.cmd="docker run --rm -ti jc21/nginx-proxy-manager:latest"
 
 FROM manager AS japka-manager
-ENV JAPKA_CONFIG=/data/nginx/rill.json \
+ENV JAPKA_CONFIG=/data/nginx/japka.json \
 	LISTEN=0.0.0.0:8080 \
+	TLS_LISTEN=0.0.0.0:443 \
+	TLS_CERT=/run/japka/fallback.crt \
+	TLS_KEY=/run/japka/fallback.key \
+	JPM_ACME_WEBROOT=/data/letsencrypt-acme-challenge/.well-known/acme-challenge \
 	DOCUMENT_ROOT=/var/www/html \
 	NPM_ADMIN_PORT=8181
 COPY --from=japka-build --chmod=0555 /build/target/release/japka /usr/local/bin/japka
+COPY --from=japka-build --chmod=0444 /build/LICENSE /build/HYPER-LICENSE /usr/share/doc/japka/
 RUN /usr/local/bin/japka --version \
 	&& sed -i 's/started the Nginx Proxy Manager/started Japka Proxy Manager/' /var/www/html/index.html
 COPY --from=frontend-build /build/dist /app/frontend
-EXPOSE 8080 8181
+EXPOSE 8080 8181 443/udp
 LABEL org.label-schema.name="japka-proxy-manager" \
 	org.label-schema.description="Web interface for managing Japka proxy hosts" \
 	org.label-schema.cmd="docker compose up"

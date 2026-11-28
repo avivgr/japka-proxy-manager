@@ -1,0 +1,3 @@
+import { migrateConfigFiles } from "../lib/japka-config.js";
+
+migrateConfigFiles(process.env.JAPKA_PREVIOUS_CONFIG);

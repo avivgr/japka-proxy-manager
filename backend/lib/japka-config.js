@@ -2,12 +2,14 @@ import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import { isIPv6 } from "node:net";
-import { dirname } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 export const configPath = process.env.JAPKA_CONFIG;
-// Keep the on-disk fragment format used by existing deployments.
-export const fragmentExtension = "rill.json";
+export const fragmentExtension = "japka.json";
 const binary = "/usr/local/bin/japka";
+const configDirectories = ["default_host", "proxy_host", "redirection_host", "dead_host", "stream"];
+const fragmentName = /^(\d+|site)\.(.+)$/;
+const supportedHostTypes = new Set(["proxy_host", "redirection_host", "dead_host"]);
 
 export function hostFragment(type, host) {
 	if (type === "default") {
@@ -18,14 +20,16 @@ export function hostFragment(type, host) {
 	}
 
 	const unsupported = [
-		[type !== "proxy_host", type.replaceAll("_", " ")],
+		[!supportedHostTypes.has(type), type.replaceAll("_", " ")],
 		[host.advanced_config?.trim(), "advanced configuration"],
 		[host.access_list_id > 0, "access lists"],
-		[host.certificate_id > 0 || host.ssl_forced || host.hsts_enabled || host.http2_support, "host TLS settings"],
+		[
+			(host.certificate_id > 0 || host.ssl_forced || host.hsts_enabled) && !host.certificate,
+			"host TLS settings require a certificate",
+		],
 		[host.block_exploits, "Block Common Exploits"],
 		[host.caching_enabled, "asset caching"],
 		[host.trust_forwarded_proto, "trusted forwarded protocol"],
-		[host.domain_names?.some((name) => name.includes("*")), "wildcard domains"],
 		[
 			host.locations?.some((location) => location.access_list_id > 0 || location.advanced_config?.trim()),
 			"location policies",
@@ -34,6 +38,29 @@ export function hostFragment(type, host) {
 	const reasons = unsupported.filter(([enabled]) => enabled).map(([, name]) => name);
 	if (reasons.length) {
 		return { error: `Japka cannot apply: ${reasons.join(", ")}` };
+	}
+
+	const action = hostAction(type, host);
+	const hosts = host.domain_names.map((name) => ({
+		host: name,
+		tls: Boolean(host.certificate),
+		force_https: Boolean(host.ssl_forced),
+		hsts: Boolean(host.hsts_enabled),
+		hsts_subdomains: Boolean(host.hsts_subdomains),
+		action,
+	}));
+	let certificates;
+	if (host.certificate) {
+		const directory = host.certificate.provider === "letsencrypt" ? "/etc/letsencrypt/live" : "/data/custom_ssl";
+		const certificate = `${directory}/npm-${host.certificate_id}`;
+		certificates = hosts.map(({ host }) => ({
+			host,
+			cert: `${certificate}/fullchain.pem`,
+			key: `${certificate}/privkey.pem`,
+		}));
+	}
+	if (action) {
+		return { hosts, certificates };
 	}
 
 	const locations = host.locations || [];
@@ -48,8 +75,25 @@ export function hostFragment(type, host) {
 	}
 
 	return {
+		hosts,
+		certificates,
 		routes: host.domain_names.flatMap((name) => routes.map((route) => ({ host: name, ...route }))),
 	};
+}
+
+function hostAction(type, host) {
+	if (type === "dead_host") {
+		return { type: "not_found" };
+	}
+	if (type === "redirection_host") {
+		const scheme = ["http", "https"].includes(host.forward_scheme) ? `${host.forward_scheme}://` : "";
+		return {
+			type: "redirect",
+			status: Number(host.forward_http_code),
+			target: `${scheme}${host.forward_domain_name}`,
+			preserve_path: Boolean(host.preserve_path),
+		};
+	}
 }
 
 function route(prefix, { forward_scheme, forward_host, forward_port, forward_path }) {
@@ -73,22 +117,77 @@ export function writeAtomic(filename, data) {
 	}
 }
 
+export function assembleConfig(fragments) {
+	const config = {
+		routes: fragments.flatMap((fragment) => fragment.routes || []),
+		jpm_hosts: fragments.flatMap((fragment) => fragment.hosts || []),
+	};
+	const hosts = fragments.flatMap((fragment) => fragment.certificates || []);
+	if (hosts.length) {
+		config.tls = { cert: process.env.TLS_CERT, key: process.env.TLS_KEY, hosts };
+	}
+	return config;
+}
+
+export function migrateConfigFiles(previousConfig, activeConfig = configPath) {
+	const root = dirname(activeConfig);
+	const previousExtension = basename(previousConfig);
+	if (dirname(previousConfig) !== root || !/^[\w-]+\.json$/.test(previousExtension)) {
+		throw new Error("JAPKA_PREVIOUS_CONFIG must name a JSON file next to JAPKA_CONFIG");
+	}
+	if (previousConfig === activeConfig) {
+		return;
+	}
+
+	const moves = [];
+	const previous = fs.lstatSync(previousConfig, { throwIfNoEntry: false });
+	if (previous) {
+		if (!previous.isFile()) {
+			throw new Error("JAPKA_PREVIOUS_CONFIG must be a regular file");
+		}
+		moves.push([previousConfig, activeConfig]);
+	}
+	for (const directory of configDirectories) {
+		const folder = join(root, directory);
+		for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+			const match = fragmentName.exec(entry.name);
+			if (!entry.isFile() || !match) {
+				continue;
+			}
+			const [, id, extension] = match;
+			if (extension === previousExtension || extension === `${previousExtension}.err`) {
+				const errorSuffix = extension.endsWith(".err") ? ".err" : "";
+				moves.push([join(folder, entry.name), join(folder, `${id}.${fragmentExtension}${errorSuffix}`)]);
+			}
+		}
+	}
+
+	for (const [, target] of moves) {
+		if (fs.lstatSync(target, { throwIfNoEntry: false })) {
+			throw new Error(`Cannot migrate Japka configuration because ${target} already exists`);
+		}
+	}
+	for (const [source, target] of moves) {
+		fs.renameSync(source, target);
+	}
+}
+
 export function applyConfig(publish = false) {
-	const routes = [];
-	for (const directory of ["default_host", "proxy_host", "redirection_host", "dead_host", "stream"]) {
+	const fragments = [];
+	for (const directory of configDirectories) {
 		const root = `/data/nginx/${directory}`;
-		for (const file of fs.readdirSync(root).filter((name) => /^(?:\d+|site)\.rill\.json$/.test(name))) {
+		for (const file of fs.readdirSync(root).filter((name) => fragmentName.exec(name)?.[2] === fragmentExtension)) {
 			const fragment = JSON.parse(fs.readFileSync(`${root}/${file}`, "utf8"));
 			if (fragment.error) {
 				throw new Error(`${directory}/${file}: ${fragment.error}`);
 			}
-			routes.push(...(fragment.routes || []));
+			fragments.push(fragment);
 		}
 	}
 
 	const candidate = `${dirname(configPath)}/config-${randomUUID()}.json`;
 	try {
-		writeAtomic(candidate, JSON.stringify({ routes }));
+		writeAtomic(candidate, JSON.stringify(assembleConfig(fragments)));
 		const result = spawnSync(binary, ["config", "test"], {
 			encoding: "utf8",
 			env: { ...process.env, JAPKA_CONFIG: candidate },
