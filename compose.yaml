@@ -15,7 +15,7 @@ services:
       - "80:8080"
       - "443:443"
       - "443:443/udp"
-      - "${JAPKA_ADMIN_BIND_IP:-${RILL_ADMIN_BIND_IP:-127.0.0.1}}:81:8181"
+      - "${JAPKA_ADMIN_BIND_IP:-127.0.0.1}:81:8181"
     volumes:
       - data:/data
       - letsencrypt:/etc/letsencrypt

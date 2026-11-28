@@ -9,7 +9,7 @@ import { migrateUp } from "./migrate.js";
 import { getCompiledSchema } from "./schema/index.js";
 import setup from "./setup.js";
 
-const adminPort = Number(process.env.NPM_ADMIN_PORT || 8181);
+const adminPort = Number(process.env.JPM_ADMIN_PORT || process.env.NPM_ADMIN_PORT || 8181);
 const japkaAdminPort = Number.isInteger(adminPort) && adminPort > 0 && adminPort <= 65535 ? adminPort : 8181;
 const IP_RANGES_FETCH_ENABLED = !configPath && process.env.IP_RANGES_FETCH_ENABLED !== "false";
 

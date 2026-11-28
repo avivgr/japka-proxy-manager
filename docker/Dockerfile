@@ -86,7 +86,7 @@ ENV JAPKA_CONFIG=/data/nginx/japka.json \
 	TLS_KEY=/run/japka/fallback.key \
 	JPM_ACME_WEBROOT=/data/letsencrypt-acme-challenge/.well-known/acme-challenge \
 	DOCUMENT_ROOT=/var/www/html \
-	NPM_ADMIN_PORT=8181
+	JPM_ADMIN_PORT=8181
 COPY --from=japka-build --chmod=0555 /build/target/release/japka /usr/local/bin/japka
 COPY --from=japka-build --chmod=0444 /build/LICENSE /build/HYPER-LICENSE /usr/share/doc/japka/
 RUN /usr/local/bin/japka --version \
