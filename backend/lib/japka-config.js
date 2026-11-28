@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { randomUUID, X509Certificate } from "node:crypto";
 import fs from "node:fs";
 import { isIPv6 } from "node:net";
 import { basename, dirname, join } from "node:path";
@@ -114,6 +114,32 @@ export function writeAtomic(filename, data) {
 		fs.renameSync(temporary, filename);
 	} finally {
 		fs.rmSync(temporary, { force: true });
+	}
+}
+
+export function checkUploadedCertificateHosts(certificateId, pem) {
+	let published;
+	try {
+		published = JSON.parse(fs.readFileSync(configPath, "utf8"));
+	} catch (error) {
+		if (error.code === "ENOENT") {
+			return;
+		}
+		throw error;
+	}
+
+	const path = `/data/custom_ssl/npm-${certificateId}/fullchain.pem`;
+	let certificate;
+	for (const { host, cert } of published.tls?.hosts || []) {
+		if (cert === path) {
+			certificate ??= new X509Certificate(pem);
+			const names = host.startsWith("*.")
+				? [`jpm-wildcard-check-a.${host.slice(2)}`, `jpm-wildcard-check-b.${host.slice(2)}`]
+				: [host];
+			if (names.some((name) => !certificate.checkHost(name, { subject: "never" }))) {
+				throw new Error(`Replacement certificate does not cover ${host}`);
+			}
+		}
 	}
 }
 

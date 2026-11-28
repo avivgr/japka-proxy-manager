@@ -10,6 +10,7 @@ import dnsPlugins from "../certbot/dns-plugins.json" with { type: "json" };
 import { installPlugin } from "../lib/certbot.js";
 import { useLetsencryptServer, useLetsencryptStaging } from "../lib/config.js";
 import error from "../lib/error.js";
+import { checkUploadedCertificateHosts, configPath } from "../lib/japka-config.js";
 import utils from "../lib/utils.js";
 import { debug, ssl as logger } from "../logger.js";
 import certificateModel from "../models/certificate.js";
@@ -291,62 +292,84 @@ const internalCertificate = {
 
 		try {
 			if (certificate.provider === "letsencrypt") {
-				// Request a new Cert from LE. Let the fun begin.
-
-				// 1. Find out any hosts that are using any of the hostnames in this cert
-				// 2. Disable them in nginx temporarily
-				// 3. Generate the LE config
-				// 4. Request cert
-				// 5. Remove LE config
-				// 6. Re-instate previously disabled hosts
-
-				// 1. Find out any hosts that are using any of the hostnames in this cert
-				const inUseResult = await internalHost.getHostsWithDomains(certificate.domain_names);
-
-				// 2. Disable them in nginx temporarily
-				await internalCertificate.disableInUseHosts(inUseResult);
-
-				const user = await userModel.query().where("is_deleted", 0).andWhere("id", data.owner_user_id).first();
-				if (!user?.email) {
-					throw new error.ValidationError(
-						"A valid email address must be set on your user account to use Let's Encrypt",
-					);
-				}
-
-				// With DNS challenge no config is needed, so skip 3 and 5.
-				if (certificate.meta?.dns_challenge) {
-					try {
-						await internalNginx.reload();
-						// 4. Request cert
-						await internalCertificate.requestLetsEncryptSslWithDnsChallenge(certificate, user.email);
-						await internalNginx.reload();
-						// 6. Re-instate previously disabled hosts
-						await internalCertificate.enableInUseHosts(inUseResult);
-					} catch (err) {
-						// In the event of failure, revert things and throw err back
-						await internalCertificate.enableInUseHosts(inUseResult);
-						await internalNginx.reload();
-						throw err;
+				if (configPath) {
+					// Japka serves the ACME webroot before routing or applying HTTPS redirects.
+					const user = await userModel
+						.query()
+						.where("is_deleted", 0)
+						.andWhere("id", data.owner_user_id)
+						.first();
+					if (!user?.email) {
+						throw new error.ValidationError(
+							"A valid email address must be set on your user account to use Let's Encrypt",
+						);
 					}
+					const issue = certificate.meta?.dns_challenge
+						? internalCertificate.requestLetsEncryptSslWithDnsChallenge
+						: internalCertificate.requestLetsEncryptSsl;
+					await issue(certificate, user.email);
 				} else {
+					// Request a new Cert from LE. Let the fun begin.
+
+					// 1. Find out any hosts that are using any of the hostnames in this cert
+					// 2. Disable them in nginx temporarily
 					// 3. Generate the LE config
-					try {
-						await internalNginx.generateLetsEncryptRequestConfig(certificate);
-						await internalNginx.reload();
-						setTimeout(() => {}, 5000);
-						// 4. Request cert
-						await internalCertificate.requestLetsEncryptSsl(certificate, user.email);
-						// 5. Remove LE config
-						await internalNginx.deleteLetsEncryptRequestConfig(certificate);
-						await internalNginx.reload();
-						// 6. Re-instate previously disabled hosts
-						await internalCertificate.enableInUseHosts(inUseResult);
-					} catch (err) {
-						// In the event of failure, revert things and throw err back
-						await internalNginx.deleteLetsEncryptRequestConfig(certificate);
-						await internalCertificate.enableInUseHosts(inUseResult);
-						await internalNginx.reload();
-						throw err;
+					// 4. Request cert
+					// 5. Remove LE config
+					// 6. Re-instate previously disabled hosts
+
+					// 1. Find out any hosts that are using any of the hostnames in this cert
+					const inUseResult = await internalHost.getHostsWithDomains(certificate.domain_names);
+
+					// 2. Disable them in nginx temporarily
+					await internalCertificate.disableInUseHosts(inUseResult);
+
+					const user = await userModel
+						.query()
+						.where("is_deleted", 0)
+						.andWhere("id", data.owner_user_id)
+						.first();
+					if (!user?.email) {
+						throw new error.ValidationError(
+							"A valid email address must be set on your user account to use Let's Encrypt",
+						);
+					}
+
+					// With DNS challenge no config is needed, so skip 3 and 5.
+					if (certificate.meta?.dns_challenge) {
+						try {
+							await internalNginx.reload();
+							// 4. Request cert
+							await internalCertificate.requestLetsEncryptSslWithDnsChallenge(certificate, user.email);
+							await internalNginx.reload();
+							// 6. Re-instate previously disabled hosts
+							await internalCertificate.enableInUseHosts(inUseResult);
+						} catch (err) {
+							// In the event of failure, revert things and throw err back
+							await internalCertificate.enableInUseHosts(inUseResult);
+							await internalNginx.reload();
+							throw err;
+						}
+					} else {
+						// 3. Generate the LE config
+						try {
+							await internalNginx.generateLetsEncryptRequestConfig(certificate);
+							await internalNginx.reload();
+							setTimeout(() => {}, 5000);
+							// 4. Request cert
+							await internalCertificate.requestLetsEncryptSsl(certificate, user.email);
+							// 5. Remove LE config
+							await internalNginx.deleteLetsEncryptRequestConfig(certificate);
+							await internalNginx.reload();
+							// 6. Re-instate previously disabled hosts
+							await internalCertificate.enableInUseHosts(inUseResult);
+						} catch (err) {
+							// In the event of failure, revert things and throw err back
+							await internalNginx.deleteLetsEncryptRequestConfig(certificate);
+							await internalCertificate.enableInUseHosts(inUseResult);
+							await internalNginx.reload();
+							throw err;
+						}
 					}
 				}
 
@@ -851,6 +874,13 @@ const internalCertificate = {
 		// The key may be the stored one (a certificate-only upload), so check the pair belongs
 		// together; a mismatch would make nginx -t fail for every host on the next reload.
 		await internalCertificate.checkKeyMatchesCertificate(meta.certificate, meta.certificate_key);
+		if (configPath) {
+			try {
+				checkUploadedCertificateHosts(data.id, meta.certificate);
+			} catch (err) {
+				throw new error.ValidationError(err.message);
+			}
+		}
 
 		const certificate = await internalCertificate.update(access, {
 			id: data.id,
@@ -861,6 +891,9 @@ const internalCertificate = {
 
 		certificate.meta = meta;
 		await internalCertificate.writeCustomCert(certificate);
+		if (configPath) {
+			await internalCertificate.reloadAfterRenew();
+		}
 		// Only echo back what was uploaded in this request, never the stored key
 		return _.pick(meta, uploaded);
 	},
@@ -1232,7 +1265,7 @@ const internalCertificate = {
 			await internalNginx.reload();
 			return true;
 		} catch (err) {
-			logger.error(`Certificate renewed but nginx could not be reloaded: ${err.message}`);
+			logger.error(`Certificate updated but the proxy could not be reloaded: ${err.message}`);
 			return false;
 		}
 	},

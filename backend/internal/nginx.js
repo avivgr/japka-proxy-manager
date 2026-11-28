@@ -417,9 +417,6 @@ const internalNginx = {
 	 * @returns {Promise}
 	 */
 	generateLetsEncryptRequestConfig: (certificate) => {
-		if (configPath) {
-			return Promise.reject(new errs.ConfigurationError("HTTP-01 certificate issuance is unavailable in Japka"));
-		}
 
 		debug(logger, "Generating LetsEncrypt Request Config:", certificate);
 		const renderEngine = utils.getRenderEngine();
