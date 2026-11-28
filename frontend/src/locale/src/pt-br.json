@@ -216,22 +216,22 @@
 		"defaultMessage": "Esta seção requer algum conhecimento sobre o Certbot e seus plugins de DNS. Consulte a documentação do respectivo plugin."
 	},
 	"certificates.http.reachability-404": {
-		"defaultMessage": "Há um servidor neste domínio, mas ele não parece ser o Nginx Proxy Manager. Verifique se o domínio aponta para o IP onde sua instância do NPM está em execução."
+		"defaultMessage": "Há um servidor neste domínio, mas ele não parece ser o Japka Proxy Manager. Verifique se o domínio aponta para o IP onde sua instância do JPM está em execução."
 	},
 	"certificates.http.reachability-failed-to-check": {
 		"defaultMessage": "Não foi possível verificar a acessibilidade devido a um erro de comunicação com o site24x7.com."
 	},
 	"certificates.http.reachability-not-resolved": {
-		"defaultMessage": "Não há nenhum servidor disponível neste domínio. Verifique se o domínio existe e aponta para o IP onde sua instância do NPM está em execução e, se necessário, se a porta 80 está redirecionada no seu roteador."
+		"defaultMessage": "Não há nenhum servidor disponível neste domínio. Verifique se o domínio existe e aponta para o IP onde sua instância do JPM está em execução e, se necessário, se a porta 80 está redirecionada no seu roteador."
 	},
 	"certificates.http.reachability-ok": {
 		"defaultMessage": "Seu servidor está acessível e deve ser possível criar certificados."
 	},
 	"certificates.http.reachability-other": {
-		"defaultMessage": "Há um servidor neste domínio, mas ele retornou um código de status inesperado: {code}. É o servidor do NPM? Verifique se o domínio aponta para o IP onde sua instância do NPM está em execução."
+		"defaultMessage": "Há um servidor neste domínio, mas ele retornou um código de status inesperado: {code}. É o servidor do JPM? Verifique se o domínio aponta para o IP onde sua instância do JPM está em execução."
 	},
 	"certificates.http.reachability-wrong-data": {
-		"defaultMessage": "Há um servidor neste domínio, mas ele retornou dados inesperados. É o servidor do NPM? Verifique se o domínio aponta para o IP onde sua instância do NPM está em execução."
+		"defaultMessage": "Há um servidor neste domínio, mas ele retornou dados inesperados. É o servidor do JPM? Verifique se o domínio aponta para o IP onde sua instância do JPM está em execução."
 	},
 	"certificates.http.test-results": {
 		"defaultMessage": "Resultados do Teste"

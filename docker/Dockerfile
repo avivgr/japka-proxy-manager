@@ -95,6 +95,8 @@ COPY --from=frontend-build /build/dist /app/frontend
 EXPOSE 8080 8181 443/udp
 LABEL org.label-schema.name="japka-proxy-manager" \
 	org.label-schema.description="Web interface for managing Japka proxy hosts" \
+	org.label-schema.url="https://github.com/avivgr/japka-proxy-manager" \
+	org.label-schema.vcs-url="https://github.com/avivgr/japka-proxy-manager.git" \
 	org.label-schema.cmd="docker compose up"
 
 FROM manager AS nginx-manager

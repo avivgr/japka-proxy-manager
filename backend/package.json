@@ -1,7 +1,7 @@
 {
-	"name": "nginx-proxy-manager",
+	"name": "jpm-backend",
 	"version": "2.0.0",
-	"description": "A beautiful interface for creating Nginx endpoints",
+	"description": "Admin API for Japka Proxy Manager",
 	"author": "Jamie Curnow <jc@jc21.com>",
 	"license": "MIT",
 	"main": "index.js",

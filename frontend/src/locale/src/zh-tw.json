@@ -216,28 +216,28 @@
 		"defaultMessage": "這部分需要具備一些 Certbot 與 DNS 外掛的相關知識。請參閱對應外掛的官方文件。"
 	},
 	"certificates.http.reachability-404": {
-		"defaultMessage": "此網域有伺服器回應，但似乎不是 Nginx Proxy Manager。請確認網域已指向執行 NPM 的 IP 位址。"
+		"defaultMessage": "此網域有伺服器回應，但似乎不是 Japka Proxy Manager。請確認網域已指向執行 JPM 的 IP 位址。"
 	},
 	"certificates.http.reachability-failed-to-check": {
 		"defaultMessage": "由於與 site24x7.com 通訊時發生錯誤，無法檢查是否可連線。"
 	},
 	"certificates.http.reachability-not-resolved": {
-		"defaultMessage": "此網域沒有伺服器回應。請確認網域存在，並指向執行 NPM 的 IP 位址；如有需要，請在路由器上轉送連接埠 80。"
+		"defaultMessage": "此網域沒有伺服器回應。請確認網域存在，並指向執行 JPM 的 IP 位址；如有需要，請在路由器上轉送連接埠 80。"
 	},
 	"certificates.http.reachability-ok": {
 		"defaultMessage": "可以連線到您的伺服器，應可正常申請憑證。"
 	},
 	"certificates.http.reachability-other": {
-		"defaultMessage": "此網域有伺服器回應，但傳回了未預期的狀態碼 {code}。該伺服器是 NPM 嗎？請確認網域已指向執行 NPM 的 IP 位址。"
+		"defaultMessage": "此網域有伺服器回應，但傳回了未預期的狀態碼 {code}。該伺服器是 JPM 嗎？請確認網域已指向執行 JPM 的 IP 位址。"
 	},
 	"certificates.http.reachability-wrong-data": {
-		"defaultMessage": "此網域有伺服器回應，但傳回了未預期的資料。該伺服器是 NPM 嗎？請確認網域已指向執行 NPM 的 IP 位址。"
+		"defaultMessage": "此網域有伺服器回應，但傳回了未預期的資料。該伺服器是 JPM 嗎？請確認網域已指向執行 JPM 的 IP 位址。"
 	},
 	"certificates.http.test-results": {
 		"defaultMessage": "測試結果"
 	},
 	"certificates.http.warning": {
-		"defaultMessage": "這些網域必須已設定為指向目前這套 Nginx Proxy Manager。"
+		"defaultMessage": "這些網域必須已設定為指向目前這套 Japka Proxy Manager。"
 	},
 	"certificates.key-type": {
 		"defaultMessage": "金鑰類型"

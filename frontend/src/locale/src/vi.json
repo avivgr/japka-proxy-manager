@@ -216,28 +216,28 @@
 		"defaultMessage": "Phần này yêu cầu một số kiến thức về Certbot và các plugin DNS của nó. Vui lòng tham khảo tài liệu plugin tương ứng."
 	},
 	"certificates.http.reachability-404": {
-		"defaultMessage": "Tìm thấy một máy chủ tại tên miền này nhưng có vẻ không phải Nginx Proxy Manager. Vui lòng đảm bảo tên miền trỏ đến IP của máy đang chạy NPM."
+		"defaultMessage": "Tìm thấy một máy chủ tại tên miền này nhưng có vẻ không phải Japka Proxy Manager. Vui lòng đảm bảo tên miền trỏ đến IP của máy đang chạy JPM."
 	},
 	"certificates.http.reachability-failed-to-check": {
 		"defaultMessage": "Không thể kiểm tra khả năng truy cập do lỗi giao tiếp với site24x7.com."
 	},
 	"certificates.http.reachability-not-resolved": {
-		"defaultMessage": "Không có máy chủ nào tại tên miền này. Vui lòng đảm bảo tên miền tồn tại, trỏ đến IP của máy đang chạy NPM và nếu cần, cổng 80 đã được chuyển tiếp (port forwarding) trên router."
+		"defaultMessage": "Không có máy chủ nào tại tên miền này. Vui lòng đảm bảo tên miền tồn tại, trỏ đến IP của máy đang chạy JPM và nếu cần, cổng 80 đã được chuyển tiếp (port forwarding) trên router."
 	},
 	"certificates.http.reachability-ok": {
 		"defaultMessage": "Máy chủ của bạn truy cập được, có thể tiến hành tạo chứng chỉ."
 	},
 	"certificates.http.reachability-other": {
-		"defaultMessage": "Tìm thấy một máy chủ tại tên miền này nhưng nó trả về mã trạng thái không mong đợi {code}. Đây có phải máy chủ NPM không? Vui lòng đảm bảo tên miền trỏ đến IP của máy đang chạy NPM."
+		"defaultMessage": "Tìm thấy một máy chủ tại tên miền này nhưng nó trả về mã trạng thái không mong đợi {code}. Đây có phải máy chủ JPM không? Vui lòng đảm bảo tên miền trỏ đến IP của máy đang chạy JPM."
 	},
 	"certificates.http.reachability-wrong-data": {
-		"defaultMessage": "Tìm thấy một máy chủ tại tên miền này nhưng nó trả về dữ liệu không mong đợi. Đây có phải máy chủ NPM không? Vui lòng đảm bảo tên miền trỏ đến IP của máy đang chạy NPM."
+		"defaultMessage": "Tìm thấy một máy chủ tại tên miền này nhưng nó trả về dữ liệu không mong đợi. Đây có phải máy chủ JPM không? Vui lòng đảm bảo tên miền trỏ đến IP của máy đang chạy JPM."
 	},
 	"certificates.http.test-results": {
 		"defaultMessage": "Kết quả kiểm tra"
 	},
 	"certificates.http.warning": {
-		"defaultMessage": "Các tên miền này phải được cấu hình sẵn để trỏ đến máy chủ NPM này."
+		"defaultMessage": "Các tên miền này phải được cấu hình sẵn để trỏ đến máy chủ JPM này."
 	},
 	"certificates.key-type": {
 		"defaultMessage": "Loại khóa"
