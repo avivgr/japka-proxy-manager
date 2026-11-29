@@ -40,6 +40,9 @@ asked for are easy to spot as AI slop and will be closed.
 
 ## Working rules
 
+- **Fix Japka upstream.** Submit proxy-engine bugs and missing engine features
+  to `japka-org/japka`. JPM builds and releases use unmodified upstream Japka
+  code. Keep JPM changes focused on configuration, integration, and the UI.
 - **Stay on topic.** One change per commit and per PR. Don't bundle unrelated
   fixes, reformatting or refactoring together.
 - **Don't bump dependencies** unless your change specifically requires it.
