@@ -2,7 +2,7 @@
 
 Japka Proxy Manager (JPM) configures the Japka reverse proxy from a web admin interface. The fork started from upstream `develop` at [ed29cccd](https://github.com/NginxProxyManager/nginx-proxy-manager/commit/ed29cccd), which includes the full [v2.17.1 release](https://github.com/NginxProxyManager/nginx-proxy-manager/releases/tag/v2.17.1) file tree plus seven upstream development commits.
 
-Compose builds [Japka 0.2.2](https://github.com/japka-org/japka/tree/dbad8f8ab62a2b39164bd6b3942773f0e347a0db) with JPM's native routing and TLS extensions. The manager validates one assembled JSON configuration with `japka config test`, publishes it atomically, and signals Japka to reload. Set `JAPKA_SOURCE` only to a checkout compatible with [the engine patch](docker/patches/japka-jpm.patch).
+Compose builds [Japka 0.3.2](https://github.com/japka-org/japka/releases/tag/v0.3.2) from its release commit. The build applies [JPM's engine patch](docker/patches/japka-jpm.patch) for per-host HTTPS, wildcard routing, and Certbot HTTP-01 challenges. The manager validates one assembled JSON configuration with `japka config test`, publishes it atomically, and signals Japka to reload. Set `JAPKA_SOURCE` to build from another checkout compatible with the patch.
 
 ## Run with Docker Compose
 
