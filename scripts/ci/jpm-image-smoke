@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+image=$1
+version=$2
+probe_dir=$(mktemp -d)
+container=
+cleanup() {
+  status=$?
+  if [[ -n "$container" ]]; then
+    if [[ "$status" -ne 0 ]]; then docker logs --tail 60 "$container" >&2 || true; fi
+    docker rm -fv "$container" >/dev/null || true
+  fi
+  rm -rf "$probe_dir"
+}
+trap cleanup EXIT
+
+[[ "$(docker run --rm --entrypoint japka "$image" --version)" == "japka $version" ]]
+
+setup=$(cat <<'SH'
+set -eu
+cert=/data/custom_ssl/npm-12
+mkdir -p "$cert" "$JPM_ACME_WEBROOT" /data/nginx
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 \
+  -subj /CN=app.example -addext 'subjectAltName=DNS:*.app.example' \
+  -keyout "$cert/privkey.pem" -out "$cert/fullchain.pem" >/dev/null 2>&1
+printf %s jpm-challenge > "$JPM_ACME_WEBROOT/jpm-smoke"
+node --input-type=module <<'JS'
+import { assembleConfig, hostFragment, writeAtomic } from "./lib/japka-config.js";
+
+const proxy = { enabled: true, forward_scheme: "http", forward_host: "127.0.0.1" };
+const hosts = [
+  { ...proxy, domain_names: ["*.app.example"], forward_port: 8181,
+    certificate_id: 12, certificate: { provider: "custom" }, ssl_forced: true, hsts_enabled: true },
+  { ...proxy, domain_names: ["down.example"], forward_port: 19090 },
+];
+const fragments = hosts.map((host) => {
+  const fragment = hostFragment("proxy_host", host);
+  if (fragment.error) throw new Error(fragment.error);
+  return fragment;
+});
+writeAtomic(process.env.JAPKA_CONFIG, JSON.stringify(assembleConfig(fragments)));
+JS
+exec /init
+SH
+)
+
+container=$(docker run -d --publish 127.0.0.1::8181 --publish 127.0.0.1::8080 \
+  --publish 127.0.0.1::443 --tmpfs /etc/letsencrypt --entrypoint sh "$image" -c "$setup")
+admin=$(docker port "$container" 8181/tcp)
+proxy=$(docker port "$container" 8080/tcp)
+tls=$(docker port "$container" 443/tcp)
+tls_port=${tls##*:}
+
+request() { curl --noproxy '*' -sS --max-time 5 "$@"; }
+for ((attempt = 0; attempt < 45; attempt++)); do
+  if request -f "http://$admin/api/" >/dev/null 2>&1 &&
+    request -f -H 'Host: child.app.example' "http://$proxy/.well-known/acme-challenge/jpm-smoke" >/dev/null 2>&1; then
+    break
+  fi
+  sleep 1
+done
+request -f "http://$admin/api/" | jq -e '.status == "OK"'
+docker exec "$container" japka config test
+docker exec "$container" certbot --version
+
+[[ "$(request -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: child.app.example' "http://$proxy/api/")" == '301 https://child.app.example/api/' ]]
+[[ "$(request -f -H 'Host: child.app.example' "http://$proxy/.well-known/acme-challenge/jpm-smoke")" == 'jpm-challenge' ]]
+docker exec "$container" cat /data/custom_ssl/npm-12/fullchain.pem > "$probe_dir/ca.pem"
+request -f --cacert "$probe_dir/ca.pem" --resolve "child.app.example:$tls_port:127.0.0.1" \
+  -D "$probe_dir/headers" "https://child.app.example:$tls_port/api/" | jq -e '.status == "OK"'
+grep -iq '^strict-transport-security: max-age=' "$probe_dir/headers"
+[[ "$(request -o /dev/null -w '%{http_code}' -H 'Host: down.example' "http://$proxy/jpm-smoke")" == 502 ]]
+
+has_failure_record() {
+  jq -eRs 'split("\n") | any(.[] | fromjson?; .event == "access" and .host == "down.example" and .status == 502)'
+}
+for ((attempt = 0; attempt < 5; attempt++)); do
+  if docker exec "$container" cat /data/logs/japka-access.jsonl | has_failure_record >/dev/null; then break; fi
+  sleep 1
+done
+docker exec "$container" cat /data/logs/japka-access.jsonl | has_failure_record
+docker logs "$container" 2>&1 | has_failure_record

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Earlier releases lack the stock engine support JPM needs.
+minimum=v0.4.2
+metadata_ref="refs/heads/$METADATA_BRANCH"
+metadata=$(git ls-remote origin "$metadata_ref")
+metadata_sha=${metadata%%[[:space:]]*}
+published='{}'
+if [[ -n "$metadata_sha" ]]; then
+  git fetch --no-tags --depth=1 origin "$metadata_ref"
+  published=$(git show "$metadata_sha:images.json")
+fi
+
+tags=$(gh api --paginate --slurp "repos/$JAPKA_REPOSITORY/releases?per_page=100" |
+  jq -r '.[][] | select(.draft == false and .prerelease == false) | .tag_name |
+    select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' | sort -Vu)
+latest=$(tail -n1 <<< "$tags")
+releases='[]'
+while IFS= read -r tag; do
+  [[ -n "$tag" ]] || continue
+  [[ "$(printf '%s\n' "$minimum" "$tag" | sort -V | head -n1)" == "$minimum" ]] || continue
+  if jq -e --arg tag "$tag" 'has($tag)' <<< "$published" >/dev/null; then
+    [[ "${REBUILD_LATEST:-false}" == true && "$tag" == "$latest" ]] || continue
+  fi
+
+  # Prefer the peeled commit when GitHub's release uses an annotated tag.
+  tag_ref="refs/tags/$tag"
+  refs=$(git ls-remote --exit-code "https://github.com/$JAPKA_REPOSITORY.git" "$tag_ref" "$tag_ref^{}")
+  revision=$(awk -v ref="$tag_ref" '$2 == ref { tag = $1 } $2 == ref "^{}" { peeled = $1 }
+    END { print (peeled ? peeled : tag) }' <<< "$refs")
+  [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+  releases=$(jq -c --arg tag "$tag" --arg revision "$revision" '. + [{tag: $tag, revision: $revision}]' <<< "$releases")
+done <<< "$tags"
+
+printf 'metadata_sha=%s\nreleases=%s\n' "$metadata_sha" "$releases" >> "$GITHUB_OUTPUT"

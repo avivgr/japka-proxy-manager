@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[[ "$JAPKA_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$JAPKA_REVISION" =~ ^[0-9a-f]{40}$ ]]
+[[ "$ARCH" == amd64 || "$ARCH" == arm64 ]]
+version=${JAPKA_TAG#v}
+platform="linux/$ARCH"
+upstream="ghcr.io/$JAPKA_REPOSITORY"
+
+# Japka currently only tags its most recent image. Read the immutable digest
+# first so the moving tag cannot change between validation and the JPM build.
+engine_digest=$(docker buildx imagetools inspect --format '{{json .Manifest.Digest}}' "$upstream:latest" | jq -er .) || engine_digest=
+engine="$upstream@$engine_digest"
+engine_options=()
+if [[ "$engine_digest" =~ ^sha256:[0-9a-f]{64}$ ]] && docker pull --platform "$platform" "$engine" &&
+  [[ "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$engine")" == "$version" &&
+     "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$engine")" == "$JAPKA_REVISION" ]]; then
+  engine_options=(--build-arg "JAPKA_IMAGE=$engine")
+else
+  # Recreate the stock image from Japka's own Dockerfile at the released commit.
+  layout="$RUNNER_TEMP/japka-engine"
+  docker buildx build --platform "$platform" --provenance=false -f deploy/Dockerfile \
+    --output "type=oci,dest=$layout,tar=false" "https://github.com/$JAPKA_REPOSITORY.git#$JAPKA_REVISION"
+  engine_digest=$(jq -er '.manifests[0].digest' "$layout/index.json")
+  engine_options=(--build-context "japka-engine=oci-layout://$layout@$engine_digest")
+fi
+
+build=(docker buildx build --platform "$platform" --provenance=false --target japka-manager -f docker/Dockerfile
+  "${engine_options[@]}"
+  --build-arg "BUILD_COMMIT=$GITHUB_SHA"
+  --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY"
+  --label "org.opencontainers.image.revision=$GITHUB_SHA"
+  --label "io.japka.jpm.engine.version=$version"
+  --label "io.japka.jpm.engine.revision=$JAPKA_REVISION")
+"${build[@]}" --load -t jpm:preflight .
+bash scripts/ci/jpm-image-smoke jpm:preflight "$version"
+"${build[@]}" --output "type=image,name=$IMAGE,push-by-digest=true,name-canonical=true,push=true" \
+  --metadata-file "$RUNNER_TEMP/jpm-image.json" .
+mkdir -p "$RUNNER_TEMP/digests"
+jq -er '."containerimage.digest"' "$RUNNER_TEMP/jpm-image.json" > "$RUNNER_TEMP/digests/$JAPKA_TAG-$ARCH"

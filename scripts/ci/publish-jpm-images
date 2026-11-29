@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repository_dir=$PWD
+metadata_dir="$RUNNER_TEMP/image-metadata"
+if [[ -n "$METADATA_SHA" ]]; then
+  git fetch --no-tags --depth=1 origin "refs/heads/$METADATA_BRANCH"
+  git worktree add --detach "$metadata_dir" "$METADATA_SHA"
+else
+  git worktree add --detach "$metadata_dir" HEAD
+  git -C "$metadata_dir" switch --orphan "$METADATA_BRANCH"
+  printf '{}\n' > "$metadata_dir/images.json"
+fi
+
+cd "$metadata_dir"
+tags=$(jq -er '.[].tag' <<< "$RELEASES")
+published=false
+while IFS= read -r tag; do
+  [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+  amd64="$RUNNER_TEMP/digests/$tag-amd64"
+  arm64="$RUNNER_TEMP/digests/$tag-arm64"
+  if [[ ! -s "$amd64" || ! -s "$arm64" ]]; then
+    echo "::warning::Skipping $tag until both native builds pass"
+    continue
+  fi
+  amd64=$(<"$amd64")
+  arm64=$(<"$arm64")
+  [[ "$amd64" =~ ^sha256:[0-9a-f]{64}$ && "$arm64" =~ ^sha256:[0-9a-f]{64}$ ]]
+  version_image="$IMAGE:japka-$tag"
+  docker buildx imagetools create -t "$version_image" "$IMAGE@$amd64" "$IMAGE@$arm64"
+  digest=$(docker buildx imagetools inspect --format '{{json .Manifest.Digest}}' "$version_image" | jq -er .)
+  [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+  jq --arg tag "$tag" --arg digest "$digest" '.[$tag] = $digest' images.json > images.tmp
+  mv images.tmp images.json
+  published=true
+done <<< "$tags"
+
+[[ "$published" == true ]] || exit 1
+latest=$(jq -r 'keys[]' images.json | sort -V | tail -n1)
+digest=$(jq -er --arg tag "$latest" '.[$tag]' images.json)
+docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE@$digest"
+latest_digest=$(docker buildx imagetools inspect --format '{{json .Manifest.Digest}}' "$IMAGE:latest" | jq -er .)
+[[ "$latest_digest" == "$digest" ]]
+
+jq -n --arg version "$latest" '{schemaVersion: 1, label: "Japka", message: $version, color: "blue"}' > japka.json
+git add images.json japka.json
+if ! git diff --cached --quiet; then
+  git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+    commit -m "Record published Japka $latest image"
+  # actions/checkout scopes its credentials to the original Git directory.
+  git -C "$repository_dir" push origin "$(git rev-parse HEAD):refs/heads/$METADATA_BRANCH"
+fi
