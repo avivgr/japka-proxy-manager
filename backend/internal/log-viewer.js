@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import errs from "../lib/error.js";
+import { configPath } from "../lib/japka-config.js";
 import { isJapkaHostLog, japkaLogPath } from "../lib/japka-logs.js";
 import internalDeadHost from "./dead-host.js";
 import internalProxyHost from "./proxy-host.js";
@@ -121,6 +122,18 @@ const readLog = async (filePath, lines, matches) => {
 	}
 };
 
+const readJapkaHostPatterns = async () => {
+	try {
+		const config = JSON.parse(await fs.promises.readFile(configPath, "utf8"));
+		return new Set((config.jpm_hosts || []).map(({ host }) => host.toLowerCase()));
+	} catch (error) {
+		if (error.code === "ENOENT") {
+			return new Set();
+		}
+		throw error;
+	}
+};
+
 /**
  * Resolves a validated {type, host_type, host_id, channel} selection to the
  * fixed, absolute path of the log file on disk. Throws if the combination
@@ -217,11 +230,16 @@ const internalLogViewer = {
 		const lines = Math.min(Math.max(data.lines || DEFAULT_LINES, 1), MAX_LINES);
 
 		let result = await readLog(filePath, lines);
-		const japkaHost = japkaLogPath && data.type === "host" && JAPKA_HOSTS[data.host_type];
+		const japkaHost = configPath && japkaLogPath && data.type === "host" && JAPKA_HOSTS[data.host_type];
 		if (japkaHost) {
-			const host = await japkaHost.get(access, { id: data.host_id });
+			const [host, activeDomains] = await Promise.all([
+				japkaHost.get(access, { id: data.host_id }),
+				readJapkaHostPatterns(),
+			]);
 			const domains = new Set(host.domain_names.map((name) => name.toLowerCase()));
-			const japka = await readLog(japkaLogPath, lines, (line) => isJapkaHostLog(line, domains, data.channel));
+			const japka = await readLog(japkaLogPath, lines, (line) =>
+				isJapkaHostLog(line, domains, data.channel, activeDomains),
+			);
 			result = {
 				lines: [...result.lines, ...japka.lines].slice(-lines),
 				size: result.size + japka.size,

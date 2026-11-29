@@ -4,14 +4,9 @@
 # The nginx-manager target expects a prebuilt frontend. The japka-manager target builds it.
 
 ARG BASE_IMAGE=nginxproxymanager/nginx-full:certbot-node
+ARG JAPKA_IMAGE=ghcr.io/japka-org/japka@sha256:12296b78f5d1969c033651a429c42af584fb04c50e1055144bc6090cb39d54a1
 FROM nginxproxymanager/testca AS testca
-FROM rust:1-bookworm AS japka-build
-WORKDIR /build
-COPY --from=japka_source Cargo.toml Cargo.lock ./
-COPY --from=japka_source src ./src
-COPY --from=japka_source LICENSE notices/HYPER-LICENSE ./
-COPY docker/patches/japka-jpm.patch /tmp/japka-jpm.patch
-RUN git apply /tmp/japka-jpm.patch && cargo build --release --locked
+FROM ${JAPKA_IMAGE} AS japka-engine
 
 FROM $BASE_IMAGE AS frontend-build
 ENV VITE_PRODUCT_NAME="Japka Proxy Manager"
@@ -89,8 +84,8 @@ ENV JAPKA_CONFIG=/data/nginx/japka.json \
 	JPM_ACCESS_LOG=/data/logs/japka-access.jsonl \
 	DOCUMENT_ROOT=/var/www/html \
 	JPM_ADMIN_PORT=8181
-COPY --from=japka-build --chmod=0555 /build/target/release/japka /usr/local/bin/japka
-COPY --from=japka-build --chmod=0444 /build/LICENSE /build/HYPER-LICENSE /usr/share/doc/japka/
+COPY --from=japka-engine --chmod=0555 /usr/local/bin/japka /usr/local/bin/japka
+COPY --from=japka-engine /usr/share/doc/japka/ /usr/share/doc/japka/
 RUN /usr/local/bin/japka --version
 COPY --from=frontend-build /build/dist /app/frontend
 EXPOSE 8080 8181 443/udp

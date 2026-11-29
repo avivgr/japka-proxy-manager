@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 set -eu
 
 # At first boot use an empty config until the manager publishes its first update.
@@ -8,4 +8,8 @@ if [ ! -f "$JAPKA_CONFIG" ]; then
 fi
 
 printf '%s\n' "$$" > /run/nginx/japka.pid
+if [ -n "${JPM_ACCESS_LOG:-}" ]; then
+	: >> "$JPM_ACCESS_LOG"
+	exec /usr/local/bin/japka 2> >(tee -a -- "$JPM_ACCESS_LOG" >&2)
+fi
 exec /usr/local/bin/japka

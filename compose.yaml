@@ -6,8 +6,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       target: japka-manager
-      additional_contexts:
-        japka_source: ${JAPKA_SOURCE:-https://github.com/japka-org/japka.git#bf0551c0bf9f866132362149d4c829752f9e7138}
+      args:
+        - JAPKA_IMAGE
     environment:
       JAPKA_PREVIOUS_CONFIG: ${JAPKA_PREVIOUS_CONFIG:-}
     restart: unless-stopped
