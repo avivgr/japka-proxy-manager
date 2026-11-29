@@ -89,8 +89,7 @@ ENV JAPKA_CONFIG=/data/nginx/japka.json \
 	JPM_ADMIN_PORT=8181
 COPY --from=japka-build --chmod=0555 /build/target/release/japka /usr/local/bin/japka
 COPY --from=japka-build --chmod=0444 /build/LICENSE /build/HYPER-LICENSE /usr/share/doc/japka/
-RUN /usr/local/bin/japka --version \
-	&& sed -i 's/started the Nginx Proxy Manager/started Japka Proxy Manager/' /var/www/html/index.html
+RUN /usr/local/bin/japka --version
 COPY --from=frontend-build /build/dist /app/frontend
 EXPOSE 8080 8181 443/udp
 LABEL org.label-schema.name="japka-proxy-manager" \
