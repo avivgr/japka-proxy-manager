@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import errs from "../lib/error.js";
+import { isJapkaHostLog, japkaLogPath } from "../lib/japka-logs.js";
 import internalDeadHost from "./dead-host.js";
 import internalProxyHost from "./proxy-host.js";
 import internalRedirectionHost from "./redirection-host.js";
@@ -20,6 +21,12 @@ const HOST_FILE_PREFIX = {
 	stream: "stream",
 };
 
+const JAPKA_HOSTS = {
+	proxy: internalProxyHost,
+	redirection: internalRedirectionHost,
+	dead: internalDeadHost,
+};
+
 const DEFAULT_LINES = 200;
 const MAX_LINES = 1000;
 const CHUNK_SIZE = 64 * 1024;
@@ -31,13 +38,15 @@ const MAX_SCAN_BYTES = 5 * 1024 * 1024;
  * Reads at most `maxLines` lines from the end of a file, without loading the
  * whole file into memory. Reads backwards in fixed-size chunks until enough
  * newlines have been seen, the start of the file is reached, or the hard
- * MAX_SCAN_BYTES ceiling is hit.
+ * MAX_SCAN_BYTES ceiling is hit. A filtered read searches the bounded window
+ * because records for other hosts can be interleaved.
  *
  * @param   {String} filePath
  * @param   {Number} maxLines
+ * @param   {Function} [matches]
  * @returns {Promise<{lines: String[], size: Number, truncated: Boolean}>}
  */
-const readLastLines = async (filePath, maxLines) => {
+const readLastLines = async (filePath, maxLines, matches) => {
 	let handle;
 	try {
 		handle = await fs.promises.open(filePath, "r");
@@ -53,14 +62,16 @@ const readLastLines = async (filePath, maxLines) => {
 		let newlineCount = 0;
 		const chunks = [];
 
-		while (position > 0 && newlineCount <= maxLines && scanned < MAX_SCAN_BYTES) {
+		while (position > 0 && (matches || newlineCount <= maxLines) && scanned < MAX_SCAN_BYTES) {
 			const readSize = Math.min(CHUNK_SIZE, position);
 			position -= readSize;
 			const buffer = Buffer.alloc(readSize);
 			await handle.read(buffer, 0, readSize, position);
 			scanned += readSize;
-			for (let i = buffer.length - 1; i >= 0; i--) {
-				if (buffer[i] === 0x0a) newlineCount++;
+			if (!matches) {
+				for (let i = buffer.length - 1; i >= 0; i--) {
+					if (buffer[i] === 0x0a) newlineCount++;
+				}
 			}
 			chunks.unshift(buffer);
 		}
@@ -89,11 +100,24 @@ const readLastLines = async (filePath, maxLines) => {
 			allLines.pop();
 		}
 
-		return { lines: allLines.slice(-maxLines), size, truncated };
+		const selected = matches ? allLines.filter(matches) : allLines;
+		const selectedSize = matches ? selected.reduce((sum, line) => sum + Buffer.byteLength(line) + 1, 0) : size;
+		return { lines: selected.slice(-maxLines), size: selectedSize, truncated };
 	} finally {
 		if (handle) {
 			await handle.close();
 		}
+	}
+};
+
+const readLog = async (filePath, lines, matches) => {
+	try {
+		return { ...(await readLastLines(filePath, lines, matches)), exists: true };
+	} catch (error) {
+		if (error.code === "ENOENT") {
+			return { lines: [], size: 0, truncated: false, exists: false };
+		}
+		throw error;
 	}
 };
 
@@ -192,14 +216,18 @@ const internalLogViewer = {
 		const filePath = resolveFilePath(data);
 		const lines = Math.min(Math.max(data.lines || DEFAULT_LINES, 1), MAX_LINES);
 
-		let result;
-		try {
-			result = await readLastLines(filePath, lines);
-		} catch (err) {
-			if (err.code === "ENOENT") {
-				return { lines: [], size: 0, truncated: false, exists: false };
-			}
-			throw err;
+		let result = await readLog(filePath, lines);
+		const japkaHost = japkaLogPath && data.type === "host" && JAPKA_HOSTS[data.host_type];
+		if (japkaHost) {
+			const host = await japkaHost.get(access, { id: data.host_id });
+			const domains = new Set(host.domain_names.map((name) => name.toLowerCase()));
+			const japka = await readLog(japkaLogPath, lines, (line) => isJapkaHostLog(line, domains, data.channel));
+			result = {
+				lines: [...result.lines, ...japka.lines].slice(-lines),
+				size: result.size + japka.size,
+				truncated: result.truncated || japka.truncated,
+				exists: result.exists || japka.exists,
+			};
 		}
 
 		let outputLines = result.lines;
@@ -221,7 +249,7 @@ const internalLogViewer = {
 			lines: outputLines,
 			size: result.size,
 			truncated: result.truncated,
-			exists: true,
+			exists: result.exists,
 		};
 	},
 };

@@ -26,7 +26,7 @@
     endscript
 }
 
-/data/logs/backend.log {
+/data/logs/backend.log /data/logs/japka-access.jsonl {
     su npm npm
     size 10M
     rotate 5
